@@ -1,0 +1,358 @@
+[
+  {
+    "id": "UNIV-001",
+    "source": "r04 §2",
+    "rule": "Hedef evren: ABD 300, Kripto 400, BIST 300 + XAUUSD.",
+    "predicate": "universe.US>=300 && universe.CRYPTO>=400 && universe.BIST>=300 && universe.gold>=1",
+    "decision": "D-10",
+    "conflicts": [
+      "C-09"
+    ]
+  },
+  {
+    "id": "UNIV-002",
+    "source": "r04 §2",
+    "rule": "Varlık listesi dinamik borsa API’sinden gelir; statik dosya yasaktır.",
+    "predicate": "universe.source===\"DYNAMIC_API\""
+  },
+  {
+    "id": "UNIV-003",
+    "source": "r04 §2",
+    "rule": "Delisted ve leveraged semboller evrenden otomatik çıkarılır.",
+    "predicate": "universe.delistedFiltered===true"
+  },
+  {
+    "id": "UNIV-004",
+    "source": "sahip D-10",
+    "rule": "BIST varsayılan kapalı; kullanıcı toggle ile açar.",
+    "predicate": "scan.includeBistDefault===false && scan.includeBistToggle===true",
+    "decision": "D-10"
+  },
+  {
+    "id": "UNIV-005",
+    "source": "sahip D-11",
+    "rule": "Emtia evreni: altın + gümüş + Brent + WTI.",
+    "predicate": "universe.commodities.includes(\"XAUUSD\",\"XAGUSD\",\"BRENT\",\"WTI\")",
+    "decision": "D-11",
+    "conflicts": [
+      "C-10"
+    ]
+  },
+  {
+    "id": "TF-001",
+    "source": "sahip D-07",
+    "rule": "Sinyal zaman dilimleri 1h/4h/1d/1w; 15m yalnız giriş teyidi.",
+    "predicate": "signalTimeframes===[1h,4h,1d,1w] && m15.role===\"ENTRY_ONLY\"",
+    "decision": "D-07",
+    "conflicts": [
+      "C-06"
+    ]
+  },
+  {
+    "id": "TF-002",
+    "source": "sahip D-09",
+    "rule": "Bar derinliği: 1500/1000/500/500/250.",
+    "predicate": "lookback[15m]=1500 && lookback[1h]=1000 && lookback[4h]=500 && lookback[1d]=500 && lookback[1w]=250",
+    "decision": "D-09",
+    "conflicts": [
+      "C-05"
+    ]
+  },
+  {
+    "id": "TF-003",
+    "source": "sahip D-05",
+    "rule": "Canlı tespit PROVISIONAL; yayın 15m kapanmış mumla.",
+    "predicate": "liveDetection===\"PROVISIONAL\" && publication.confirmation===\"M15_CLOSED\"",
+    "decision": "D-05",
+    "conflicts": [
+      "C-07"
+    ]
+  },
+  {
+    "id": "TF-004",
+    "source": "r04 §3.3",
+    "rule": "Üst TF bias, 4H setup, 1H/15m tetik hiyerarşisi.",
+    "predicate": "mtf.hierarchy===\"1W/1D>4H>1H/15m\""
+  },
+  {
+    "id": "STRUCT-001",
+    "source": "r04 §3 / R01-FINAL",
+    "rule": "Sarı çizgi dış-zarf; hiçbir gövde çizgiyi kesmez (no-clip).",
+    "predicate": "envelope.noClip===true"
+  },
+  {
+    "id": "STRUCT-002",
+    "source": "sahip D-08",
+    "rule": "En az 3 belirgin dokunuş.",
+    "predicate": "envelope.minTouches>=3",
+    "decision": "D-08",
+    "conflicts": [
+      "C-04"
+    ]
+  },
+  {
+    "id": "STRUCT-003",
+    "source": "r04 §3.2",
+    "rule": "Çıpa rejimin en uç pivotu; ara gürültü çizgi kuramaz.",
+    "predicate": "envelope.requireExtremeAnchor===true"
+  },
+  {
+    "id": "STRUCT-004",
+    "source": "r04 §3.3",
+    "rule": "Aktif kırılım son 1-3 bar; aşırı dik çizgi reddedilir.",
+    "predicate": "envelope.activeBreakout===true && envelope.slopeNormalized===true"
+  },
+  {
+    "id": "BOS-001",
+    "source": "sahip D-03",
+    "rule": "Yapısal kırılım (BOS) tek zorunlu geçittir.",
+    "predicate": "eligibility.requireBOS===true",
+    "decision": "D-03",
+    "conflicts": [
+      "C-03"
+    ]
+  },
+  {
+    "id": "BOS-002",
+    "source": "R01-FINAL §2",
+    "rule": "Gövde kapanışı veya gap-up/marubozu; fitil dokunuşu geçersiz.",
+    "predicate": "bos.bodyClose===true || bos.gapMarubozu===true"
+  },
+  {
+    "id": "BOS-003",
+    "source": "R01-FINAL §4 / r04 §10.1",
+    "rule": "BOS, Sweep ve FVG aynı yönde olmak zorunda.",
+    "predicate": "direction.bos===direction.sweep===direction.fvg"
+  },
+  {
+    "id": "BOS-004",
+    "source": "r04 §10.2",
+    "rule": "Risk mesafesi negatif/sıfır olamaz.",
+    "predicate": "risk.distance>0"
+  },
+  {
+    "id": "RSI-001",
+    "source": "sahip D-04",
+    "rule": "RSI zorunlu değil; puan bonusudur.",
+    "predicate": "score.rsi.isBonus===true",
+    "decision": "D-04",
+    "conflicts": [
+      "C-03"
+    ]
+  },
+  {
+    "id": "RSI-002",
+    "source": "R01-FINAL §3 / r04 §6.2",
+    "rule": "RSI teyidi Sweep barına referansla asimetrik [-4,+1] pencerede aranır.",
+    "predicate": "rsi.window===\"ASYM[-4,+1]\" && rsi.reference===\"SWEEP\""
+  },
+  {
+    "id": "RSI-003",
+    "source": "r04 §10.1",
+    "rule": "LONG yalnız BULLISH/HIDDEN_BULLISH; SHORT yalnız BEARISH/HIDDEN_BEARISH.",
+    "predicate": "rsi.directionAligned===true"
+  },
+  {
+    "id": "SWEEP-001",
+    "source": "r04 §7",
+    "rule": "Sweep: pivotun iğneyle aşılması, kapanışın geride kalması.",
+    "predicate": "sweep.wickBeyond===true && sweep.closeBackInside===true"
+  },
+  {
+    "id": "SWEEP-002",
+    "source": "r04 §10.1",
+    "rule": "LONG sell-side, SHORT buy-side sweep ister; yön uyuşmazlığı sinyali iptal eder.",
+    "predicate": "sweep.direction===bos.direction"
+  },
+  {
+    "id": "FVG-001",
+    "source": "r04 §9",
+    "rule": "FVG yönü BOS yönüyle aynı; Sweep-BOS penceresinde; >%50 mitigated değil.",
+    "predicate": "fvg.direction===bos.direction && fvg.inWindow===true && fvg.mitigatedPct<=0.5"
+  },
+  {
+    "id": "SCORE-001",
+    "source": "sahip D-01",
+    "rule": "Kilit skor ölçeği 135; UI’da normalize edilir.",
+    "predicate": "score.scale===135 && score.display===\"NORMALIZED\"",
+    "decision": "D-01",
+    "conflicts": [
+      "C-01",
+      "C-16"
+    ]
+  },
+  {
+    "id": "SCORE-002",
+    "source": "sahip D-02",
+    "rule": "Fırsat eşiği 68/135.",
+    "predicate": "score.threshold===68",
+    "decision": "D-02",
+    "conflicts": [
+      "C-02"
+    ]
+  },
+  {
+    "id": "SCORE-003",
+    "source": "sahip D-01",
+    "rule": "Normalizasyon yalnız gösterim; karar 135 üzerinden.",
+    "predicate": "score.decisionBasis===135"
+  },
+  {
+    "id": "SCORE-004",
+    "source": "sahip D-13 (C-13=B)",
+    "rule": "Bileşenler: fiyat 45, RSI 30, sweep 10, hacim 15, makro 15, tükeniş 10, S/R+Fib 5, MTF 5.",
+    "predicate": "score.components===[45,30,10,15,15,10,5,5]",
+    "decision": "D-13"
+  },
+  {
+    "id": "SCORE-005",
+    "source": "sahip D-13",
+    "rule": "N/A bileşen ağırlıktan düşülür; kalan ağırlıklar üzerinden 135’e normalize edilir.",
+    "predicate": "score.naNormalized===true && score.decisionBasis===135",
+    "decision": "D-13"
+  },
+  {
+    "id": "TARGET-001",
+    "source": "r04 §3.4",
+    "rule": "T1/T2/T3 yapısal seviyelerden; sabit R yalnız fallback.",
+    "predicate": "targets.source===\"STRUCTURAL\""
+  },
+  {
+    "id": "TARGET-002",
+    "source": "sahip D-02 / r04 §4.2",
+    "rule": "T2 kalan potansiyel >= %10.",
+    "predicate": "eligibility.t2RemainingPct>=10",
+    "decision": "D-02",
+    "conflicts": [
+      "C-14"
+    ]
+  },
+  {
+    "id": "TARGET-003",
+    "source": "r04 §4.2",
+    "rule": "T2 R:R >= 1.5.",
+    "predicate": "eligibility.t2RR>=1.5"
+  },
+  {
+    "id": "RISK-001",
+    "source": "r04 §6.3",
+    "rule": "Tek varlık notional <= %25; küme riski <= %25 risk bütçesi.",
+    "predicate": "risk.maxNotionalPct<=25 && risk.clusterRiskPct<=25"
+  },
+  {
+    "id": "RISK-002",
+    "source": "r04 §6.4-6.5",
+    "rule": "Rejim nakit bantları ve drawdown devre kesici.",
+    "predicate": "risk.cashBand!==undefined && risk.drawdownBreaker===true"
+  },
+  {
+    "id": "PORT-001",
+    "source": "sahip D-06",
+    "rule": "Radar sınıf başına 10; aktif portföy global 10.",
+    "predicate": "portfolio.radarPerClass===10 && portfolio.activeGlobal===10",
+    "decision": "D-06",
+    "conflicts": [
+      "C-08",
+      "C-17"
+    ]
+  },
+  {
+    "id": "PORT-002",
+    "source": "r04 §5",
+    "rule": "SWAP/reversal/invalidation; terminal kayıt değiştirilemez.",
+    "predicate": "lifecycle.terminalImmutable===true"
+  },
+  {
+    "id": "LEDGER-001",
+    "source": "r04 §5.1",
+    "rule": "Event-sourced append-only ledger; rutin tick UPGRADED yazılamaz.",
+    "predicate": "ledger.appendOnly===true && ledger.tickUpgraded===false"
+  },
+  {
+    "id": "LEDGER-002",
+    "source": "r04 §5.2",
+    "rule": "INVALIDATED/CLOSED/TP_HIT kayıtları karantina; değiştirilemez.",
+    "predicate": "ledger.terminalImmutable===true"
+  },
+  {
+    "id": "DATA-001",
+    "source": "r04 §1.5 / Katman 0",
+    "rule": "Her veri kaydı kaynak, zaman, durum ve revizyon taşır; mock yasak.",
+    "predicate": "dataPoint.source!==null && dataPoint.asOf>0 && dataPoint.statusIn[VALID,ESTIMATED,UNAVAILABLE]"
+  },
+  {
+    "id": "DATA-002",
+    "source": "r04 §0",
+    "rule": "Eksik veri uydurulmaz; N/A ve veri kapısı; kritik eksiklikte karar durur.",
+    "predicate": "data.missing===\"NA\" && dataGate.blocksDecision===true"
+  },
+  {
+    "id": "MACRO-001",
+    "source": "r04 §11",
+    "rule": "DXY, US10Y, VIX, USDJPY, USDT.D, BTC.D, TOTAL/TOTAL3 izlenir.",
+    "predicate": "macro.inputs.supersetOf[...]"
+  },
+  {
+    "id": "MACRO-002",
+    "source": "r04 §11.3",
+    "rule": "7 aşamalı rejim sınıflandırıcı; varlık sınıfı başına ayrı.",
+    "predicate": "regime.stages===7 && regime.perAssetClass===true"
+  },
+  {
+    "id": "CEO-001",
+    "source": "r04 §15",
+    "rule": "CEO üç şapka: makro stratejist, iç denetçi, entegre brifing.",
+    "predicate": "ceo.hats===[MACRO,AUDIT,BRIEFING]"
+  },
+  {
+    "id": "CEO-002",
+    "source": "r04 §0/§16",
+    "rule": "Doğruluk vaadi yasak; kalibrasyon (Brier/hit rate) zorunlu.",
+    "predicate": "ceo.accuracyPromise===false && calibration.brier===true",
+    "conflicts": [
+      "C-12"
+    ]
+  },
+  {
+    "id": "SOCIAL-001",
+    "source": "r04 §7",
+    "rule": "Yalnız gerçek X/Grok verisi; Yahoo analist konsensüsü yasak.",
+    "predicate": "social.source===\"X_GROK\" && social.yahooAnalyst===false"
+  },
+  {
+    "id": "CAUSAL-001",
+    "source": "Katman 5",
+    "rule": "Nedensellik haritası; beklenen iletim yönü bozulursa alternatif açıklama.",
+    "predicate": "causal.links.length>0 && causal.brokenLinks.explained===true"
+  },
+  {
+    "id": "EXEC-001",
+    "source": "r04 §0",
+    "rule": "Otonom emir yok; yalnız öneri, alarm ve karar güncellemesi.",
+    "predicate": "execution.autonomousOrders===false"
+  },
+  {
+    "id": "GUARD-001",
+    "source": "R01-FINAL §5 / r04 §0",
+    "rule": "Üretimde literal sabit/fallback, mock ve sahte stop yasak.",
+    "predicate": "ast.numericFallbackCount===0 && ast.seededHistory===false"
+  },
+  {
+    "id": "GUARD-002",
+    "source": "R01-FINAL §1",
+    "rule": "Lokal/global indeks disiplini; slice edilmiş pivot indeksi global seriye verilemez.",
+    "predicate": "ast.localGlobalIndexViolations===0"
+  },
+  {
+    "id": "GUARD-003",
+    "source": "r04 §18",
+    "rule": "Aynı veri + parametre => birebir aynı çıktı.",
+    "predicate": "determinism.signatureEqual===true"
+  },
+  {
+    "id": "GUARD-004",
+    "source": "r04 §9",
+    "rule": "Grafikteki kanıt, sinyal kaydındaki kanıtla birebir aynı.",
+    "predicate": "chart.bos===signal.bos && chart.sweep===signal.sweep && chart.fvg===signal.fvg"
+  }
+]

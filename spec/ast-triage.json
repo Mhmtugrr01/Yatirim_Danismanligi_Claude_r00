@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-11-27T10:15:12.765Z",
+  "input": "spec/ast-findings.json",
+  "counts": {
+    "REAL": 0,
+    "BENIGN": 0,
+    "RANKING": 0,
+    "REVIEW": 0
+  },
+  "fixed": [],
+  "mathRandom": [],
+  "rows": []
+}

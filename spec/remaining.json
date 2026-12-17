@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "generatedAt": "2026-11-27T10:15:54.383Z",
+  "specLockHash": "983eebff166996ac813d5ac9e49c20894f00292cc2a10a5a259fbba9b44895bc",
+  "complete": false,
+  "items": [
+    {
+      "id": "FUNNEL-FULL-UNIVERSE",
+      "status": "open",
+      "severity": "SKIP",
+      "invariant": "Tam evren taraması",
+      "evidence": "Sandbox: tam evren makro/Binance TLS nedeniyle çalıştırılamadı; 12 likit ABD hissesiyle gerçek pipeline doğrulandı. Üretimde --full ile çalıştır.",
+      "file": null,
+      "line": null,
+      "approvalRequired": true,
+      "nextAction": "Export the corporate root/intermediate CA as Base64 X.509 from Windows Certificates (Trusted Root), convert to PEM, set NODE_EXTRA_CA_CERTS=C:\\certs\\corporate-root.pem, then run --full. Do not hardcode the cert."
+    },
+    {
+      "id": "GUARD-INSTALL",
+      "status": "open",
+      "severity": "UNRESOLVED",
+      "invariant": "Workspace-guard false positives",
+      "evidence": "Fixed guard tests 10/10 PASS. Original backed up to C:\\Users\\mehmet.ugur.EKOS\\AI-Workspace\\.guard-backups\\workspace-guard.mjs.20261127.bak (SHA-256 CA4A31320B6C0F24F39214435A4AD53E8E8A0D49AD0E397380D0D7D0B2F54F28, MATCH=True). Agent install attempt denied by active guard: target outside WRITE_ROOTS. See spec/GUARD-FALSE-POSITIVES.md",
+      "file": ".claude/hooks/workspace-guard.mjs",
+      "line": null,
+      "nextAction": "Owner runs the single Copy-Item command in spec/GUARD-FALSE-POSITIVES.md; then verify installed-hook SHA-256 equals fixed file, run the allow/deny probes, and run the 10/10 suite. Remove this item only after those pass.",
+      "approvalRequired": true,
+      "inheritedFrom": "2026-11-27T10:14:23.536Z"
+    }
+  ],
+  "ownerQuestions": []
+}

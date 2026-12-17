@@ -1,0 +1,96 @@
+[
+  {
+    "id": "D-01",
+    "text": "135 puan + normalize gösterim",
+    "resolves": [
+      "C-01",
+      "C-16"
+    ]
+  },
+  {
+    "id": "D-02",
+    "text": "Eşik 68/135",
+    "resolves": [
+      "C-02",
+      "C-14"
+    ]
+  },
+  {
+    "id": "D-03",
+    "text": "BOS zorunlu tek geçit",
+    "resolves": [
+      "C-03"
+    ]
+  },
+  {
+    "id": "D-04",
+    "text": "RSI bonus",
+    "resolves": [
+      "C-03"
+    ]
+  },
+  {
+    "id": "D-05",
+    "text": "Canlı tespit PROVISIONAL + 15m kapalı yayın",
+    "resolves": [
+      "C-07"
+    ]
+  },
+  {
+    "id": "D-06",
+    "text": "Radar sınıf-10 / aktif global-10",
+    "resolves": [
+      "C-08",
+      "C-17"
+    ]
+  },
+  {
+    "id": "D-07",
+    "text": "15m yalnız giriş teyidi",
+    "resolves": [
+      "C-06"
+    ]
+  },
+  {
+    "id": "D-08",
+    "text": "minTouches 3",
+    "resolves": [
+      "C-04"
+    ]
+  },
+  {
+    "id": "D-09",
+    "text": "Lookback 1500/1000/500/500/250",
+    "resolves": [
+      "C-05"
+    ]
+  },
+  {
+    "id": "D-10",
+    "text": "BIST varsayılan kapalı + toggle",
+    "resolves": [
+      "C-09"
+    ]
+  },
+  {
+    "id": "D-11",
+    "text": "Altın + gümüş + Brent + WTI",
+    "resolves": [
+      "C-10"
+    ]
+  },
+  {
+    "id": "D-12",
+    "text": "Destek kırılması = ÇIKIŞ (short sinyal değil)",
+    "resolves": [
+      "C-11"
+    ]
+  },
+  {
+    "id": "D-13",
+    "text": "C-13=B: 45/30/10/15/15/10/5/5; N/A ağırlığı düş, kalan üzerinden 135’e normalize et",
+    "resolves": [
+      "C-13"
+    ]
+  }
+]

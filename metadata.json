@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix OLYMPUS — Çok Ajanlı Yatırım Sinyal Sistemi_r03",
+  "description": "Orta vadeli (swing) çok ajanlı kripto, hisse senedi ve emtia sinyal ve karar destek motoru.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

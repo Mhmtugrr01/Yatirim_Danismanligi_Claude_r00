@@ -1,0 +1,828 @@
+{
+  "generatedAt": "2026-11-27T08:14:13.508Z",
+  "filesScanned": 70,
+  "numericFallbacks": 114,
+  "mathRandom": 3,
+  "slicedPivots": 0,
+  "findings": [
+    {
+      "id": "AST-FB-1",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\cluster-engine.ts",
+      "line": 82,
+      "expression": "item.targets.t2.percentage || 0"
+    },
+    {
+      "id": "AST-FB-2",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\curator-engine.ts",
+      "line": 112,
+      "expression": "op.targets?.t2?.rr ?? op.riskRewardRatio ?? 0"
+    },
+    {
+      "id": "AST-FB-3",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\curator-engine.ts",
+      "line": 185,
+      "expression": "b.curatorScore || 0"
+    },
+    {
+      "id": "AST-FB-4",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\curator-engine.ts",
+      "line": 185,
+      "expression": "a.curatorScore || 0"
+    },
+    {
+      "id": "AST-FB-5",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\curator-engine.ts",
+      "line": 186,
+      "expression": "b.curatorScore || 0"
+    },
+    {
+      "id": "AST-FB-6",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\curator-engine.ts",
+      "line": 186,
+      "expression": "a.curatorScore || 0"
+    },
+    {
+      "id": "AST-FB-7",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\curator-engine.ts",
+      "line": 187,
+      "expression": "b.curatorScore || 0"
+    },
+    {
+      "id": "AST-FB-8",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\curator-engine.ts",
+      "line": 187,
+      "expression": "a.curatorScore || 0"
+    },
+    {
+      "id": "AST-FB-9",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\curator-engine.ts",
+      "line": 237,
+      "expression": "curated[i].curatorScore || 0"
+    },
+    {
+      "id": "AST-FB-10",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\curator-engine.ts",
+      "line": 247,
+      "expression": "item.curatorScore || 0"
+    },
+    {
+      "id": "AST-FB-11",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\curator-engine.ts",
+      "line": 251,
+      "expression": "item.targets?.t2?.rr || item.targets?.t1?.rr || (item as any).riskRewardRatio || 2.0"
+    },
+    {
+      "id": "AST-FB-12",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\curator-engine.ts",
+      "line": 252,
+      "expression": "weakestMember.targets?.t2?.rr || weakestMember.targets?.t1?.rr || (weakestMember as any).riskRewardRatio || 2.0"
+    },
+    {
+      "id": "AST-FB-13",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\curator-engine.ts",
+      "line": 319,
+      "expression": "b.curatorScore || 0"
+    },
+    {
+      "id": "AST-FB-14",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\curator-engine.ts",
+      "line": 319,
+      "expression": "a.curatorScore || 0"
+    },
+    {
+      "id": "AST-FB-15",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\curator-engine.ts",
+      "line": 411,
+      "expression": "s.overallScore || 0"
+    },
+    {
+      "id": "AST-RND-1",
+      "type": "math-random",
+      "file": "server\\agents\\curator-engine.ts",
+      "line": 427,
+      "expression": "Math.random"
+    },
+    {
+      "id": "AST-FB-16",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\market-regime-agent.ts",
+      "line": 129,
+      "expression": "rsiArr[rsiArr.length - 1] || 50"
+    },
+    {
+      "id": "AST-FB-17",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\portfolio-manager.ts",
+      "line": 100,
+      "expression": "b.curatorScore || b.overallScore || 0"
+    },
+    {
+      "id": "AST-FB-18",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\portfolio-manager.ts",
+      "line": 100,
+      "expression": "a.curatorScore || a.overallScore || 0"
+    },
+    {
+      "id": "AST-FB-19",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\portfolio-manager.ts",
+      "line": 115,
+      "expression": "a.closedAt || 0"
+    },
+    {
+      "id": "AST-FB-20",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\portfolio-manager.ts",
+      "line": 115,
+      "expression": "b.closedAt || 0"
+    },
+    {
+      "id": "AST-FB-21",
+      "type": "numeric-fallback",
+      "file": "server\\agents\\portfolio-manager.ts",
+      "line": 411,
+      "expression": "op.overallScore || 0"
+    },
+    {
+      "id": "AST-FB-22",
+      "type": "numeric-fallback",
+      "file": "server\\backtest\\backtest-worker.ts",
+      "line": 309,
+      "expression": "targets.targets.t1.percentage || 0"
+    },
+    {
+      "id": "AST-FB-23",
+      "type": "numeric-fallback",
+      "file": "server\\backtest\\backtest-worker.ts",
+      "line": 310,
+      "expression": "targets.targets.t2.percentage || 0"
+    },
+    {
+      "id": "AST-FB-24",
+      "type": "numeric-fallback",
+      "file": "server\\backtest\\backtest-worker.ts",
+      "line": 311,
+      "expression": "targets.targets.t3.percentage || 0"
+    },
+    {
+      "id": "AST-FB-25",
+      "type": "numeric-fallback",
+      "file": "server\\backtest\\backtest-worker.ts",
+      "line": 606,
+      "expression": "Number(activeIndicators.rsi14) || 50"
+    },
+    {
+      "id": "AST-FB-26",
+      "type": "numeric-fallback",
+      "file": "server\\backtest\\backtest-worker.ts",
+      "line": 697,
+      "expression": "foundMtf.h4Setup.score || 85"
+    },
+    {
+      "id": "AST-FB-27",
+      "type": "numeric-fallback",
+      "file": "server\\backtest\\backtest-worker.ts",
+      "line": 735,
+      "expression": "foundMtf.h4Setup.score || 85"
+    },
+    {
+      "id": "AST-FB-28",
+      "type": "numeric-fallback",
+      "file": "server\\backtest\\backtest-worker.ts",
+      "line": 735,
+      "expression": "refMtf.h4Setup.score || 0"
+    },
+    {
+      "id": "AST-FB-29",
+      "type": "numeric-fallback",
+      "file": "server\\backtest\\canonical-backtest-engine.ts",
+      "line": 228,
+      "expression": "c.volume || 0"
+    },
+    {
+      "id": "AST-FB-30",
+      "type": "numeric-fallback",
+      "file": "server\\backtest\\canonical-backtest-engine.ts",
+      "line": 229,
+      "expression": "currentBar.volume || 100000"
+    },
+    {
+      "id": "AST-FB-31",
+      "type": "numeric-fallback",
+      "file": "server\\backtest\\canonical-backtest-engine.ts",
+      "line": 230,
+      "expression": "currentBar.volume || 0"
+    },
+    {
+      "id": "AST-RND-2",
+      "type": "math-random",
+      "file": "server\\backtest\\canonical-backtest-engine.ts",
+      "line": 422,
+      "expression": "Math.random"
+    },
+    {
+      "id": "AST-FB-32",
+      "type": "numeric-fallback",
+      "file": "server\\factory\\data.ts",
+      "line": 165,
+      "expression": "q.volume ?? 0"
+    },
+    {
+      "id": "AST-FB-33",
+      "type": "numeric-fallback",
+      "file": "server\\factory\\paper.ts",
+      "line": 19,
+      "expression": "s.initialPrice ?? s.entryZone?.currentPrice ?? 0"
+    },
+    {
+      "id": "AST-FB-34",
+      "type": "numeric-fallback",
+      "file": "server\\factory\\risk.ts",
+      "line": 23,
+      "expression": "s.targets?.t3?.rr ?? 0"
+    },
+    {
+      "id": "AST-FB-35",
+      "type": "numeric-fallback",
+      "file": "server\\factory\\risk.ts",
+      "line": 24,
+      "expression": "s.targets?.t2?.rr ?? 0"
+    },
+    {
+      "id": "AST-FB-36",
+      "type": "numeric-fallback",
+      "file": "server\\factory\\risk.ts",
+      "line": 25,
+      "expression": "s.targets?.t1?.rr ?? 0"
+    },
+    {
+      "id": "AST-FB-37",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\breakout-engine.ts",
+      "line": 543,
+      "expression": "b.volume || 0"
+    },
+    {
+      "id": "AST-FB-38",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\breakout-engine.ts",
+      "line": 546,
+      "expression": "bar.volume || 0"
+    },
+    {
+      "id": "AST-FB-39",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\breakout-engine.ts",
+      "line": 650,
+      "expression": "existingEvent?.invalidationPrice ?? 0"
+    },
+    {
+      "id": "AST-FB-40",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\breakout-engine.ts",
+      "line": 689,
+      "expression": "existingEvent.m15VolumeRatio ?? 0"
+    },
+    {
+      "id": "AST-FB-41",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\breakout-engine.ts",
+      "line": 710,
+      "expression": "existingEvent.m15VolumeRatio ?? 0"
+    },
+    {
+      "id": "AST-FB-42",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\breakout-engine.ts",
+      "line": 816,
+      "expression": "existingEvent?.maxFavorableExcursion ?? 0"
+    },
+    {
+      "id": "AST-FB-43",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\breakout-engine.ts",
+      "line": 817,
+      "expression": "existingEvent?.maxAdverseExcursion ?? 0"
+    },
+    {
+      "id": "AST-FB-44",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\breakout-engine.ts",
+      "line": 960,
+      "expression": "activeRow.m15VolumeRatio ?? (payload as any).m15VolumeRatio ?? 0"
+    },
+    {
+      "id": "AST-FB-45",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\breakout-engine.ts",
+      "line": 963,
+      "expression": "activeRow.maxFavorableExcursion ?? (payload as any).maxFavorableExcursion ?? 0"
+    },
+    {
+      "id": "AST-FB-46",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\breakout-engine.ts",
+      "line": 964,
+      "expression": "activeRow.maxAdverseExcursion ?? (payload as any).maxAdverseExcursion ?? 0"
+    },
+    {
+      "id": "AST-FB-47",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\canonical-mtf.ts",
+      "line": 437,
+      "expression": "ledgerEntry.m15VolumeRatio ?? 0"
+    },
+    {
+      "id": "AST-FB-48",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\canonical-mtf.ts",
+      "line": 438,
+      "expression": "ledgerEntry.m15PenetrationAtr ?? 0"
+    },
+    {
+      "id": "AST-RND-3",
+      "type": "math-random",
+      "file": "server\\geometry\\canonical-scan-pipeline.ts",
+      "line": 184,
+      "expression": "Math.random"
+    },
+    {
+      "id": "AST-FB-49",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\canonical-scan-pipeline.ts",
+      "line": 900,
+      "expression": "sc?.rsiBreakout ?? 0"
+    },
+    {
+      "id": "AST-FB-50",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\canonical-scan-pipeline.ts",
+      "line": 900,
+      "expression": "sc?.rsiDivergence ?? 0"
+    },
+    {
+      "id": "AST-FB-51",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\canonical-scan-pipeline.ts",
+      "line": 902,
+      "expression": "rsiEv.rsiValue ?? 0"
+    },
+    {
+      "id": "AST-FB-52",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\canonical-scan-pipeline.ts",
+      "line": 905,
+      "expression": "sweepEv.wickPrice ?? 0"
+    },
+    {
+      "id": "AST-FB-53",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\canonical-scan-pipeline.ts",
+      "line": 906,
+      "expression": "volEv.volumeRatio ?? 0"
+    },
+    {
+      "id": "AST-FB-54",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\canonical-targets.ts",
+      "line": 357,
+      "expression": "entryPrice || 0"
+    },
+    {
+      "id": "AST-FB-55",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\canonical-targets.ts",
+      "line": 358,
+      "expression": "currentPrice || 0"
+    },
+    {
+      "id": "AST-FB-56",
+      "type": "numeric-fallback",
+      "file": "server\\geometry\\canonical-targets.ts",
+      "line": 359,
+      "expression": "stopPrice || 0"
+    },
+    {
+      "id": "AST-FB-57",
+      "type": "numeric-fallback",
+      "file": "server\\market-data.ts",
+      "line": 511,
+      "expression": "item.open || item.close || 0"
+    },
+    {
+      "id": "AST-FB-58",
+      "type": "numeric-fallback",
+      "file": "server\\market-data.ts",
+      "line": 512,
+      "expression": "item.high || item.close || 0"
+    },
+    {
+      "id": "AST-FB-59",
+      "type": "numeric-fallback",
+      "file": "server\\market-data.ts",
+      "line": 513,
+      "expression": "item.low || item.close || 0"
+    },
+    {
+      "id": "AST-FB-60",
+      "type": "numeric-fallback",
+      "file": "server\\market-data.ts",
+      "line": 514,
+      "expression": "item.close || 0"
+    },
+    {
+      "id": "AST-FB-61",
+      "type": "numeric-fallback",
+      "file": "server\\market-data.ts",
+      "line": 515,
+      "expression": "item.volume || 0"
+    },
+    {
+      "id": "AST-FB-62",
+      "type": "numeric-fallback",
+      "file": "server\\market-data.ts",
+      "line": 695,
+      "expression": "targetDxy.regularMarketChangePercent || 0"
+    },
+    {
+      "id": "AST-FB-63",
+      "type": "numeric-fallback",
+      "file": "server\\market-data.ts",
+      "line": 700,
+      "expression": "vixQuote.regularMarketChangePercent || 0"
+    },
+    {
+      "id": "AST-FB-64",
+      "type": "numeric-fallback",
+      "file": "server\\market-data.ts",
+      "line": 742,
+      "expression": "usdtObj?.circulating?.peggedUSD || 0"
+    },
+    {
+      "id": "AST-FB-65",
+      "type": "numeric-fallback",
+      "file": "server\\market-data.ts",
+      "line": 770,
+      "expression": "dxyChange || 0"
+    },
+    {
+      "id": "AST-FB-66",
+      "type": "numeric-fallback",
+      "file": "server\\market-data.ts",
+      "line": 776,
+      "expression": "dxyChange?.toFixed(2) || 0"
+    },
+    {
+      "id": "AST-FB-67",
+      "type": "numeric-fallback",
+      "file": "server\\market-data.ts",
+      "line": 783,
+      "expression": "usdtChange?.toFixed(2) || 0"
+    },
+    {
+      "id": "AST-FB-68",
+      "type": "numeric-fallback",
+      "file": "server\\market-data.ts",
+      "line": 802,
+      "expression": "vixChange?.toFixed(2) || 0"
+    },
+    {
+      "id": "AST-FB-69",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.dpm.ts",
+      "line": 61,
+      "expression": "c.volume || 0"
+    },
+    {
+      "id": "AST-FB-70",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.dpm.ts",
+      "line": 62,
+      "expression": "last4H.volume || 0"
+    },
+    {
+      "id": "AST-FB-71",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 200,
+      "expression": "c.volume || 0"
+    },
+    {
+      "id": "AST-FB-72",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 202,
+      "expression": "lastCandle.volume || 0"
+    },
+    {
+      "id": "AST-FB-73",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 503,
+      "expression": "x.volume || 0"
+    },
+    {
+      "id": "AST-FB-74",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 544,
+      "expression": "x.volume || 0"
+    },
+    {
+      "id": "AST-FB-75",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 545,
+      "expression": "c.volume || 1"
+    },
+    {
+      "id": "AST-FB-76",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 584,
+      "expression": "x.volume || 0"
+    },
+    {
+      "id": "AST-FB-77",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 585,
+      "expression": "c.volume || 1"
+    },
+    {
+      "id": "AST-FB-78",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 772,
+      "expression": "rsiSeries[p1.index] ?? 50"
+    },
+    {
+      "id": "AST-FB-79",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 773,
+      "expression": "rsiSeries[p2.index] ?? 50"
+    },
+    {
+      "id": "AST-FB-80",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 789,
+      "expression": "rsiSeries[p1.index] ?? 50"
+    },
+    {
+      "id": "AST-FB-81",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 790,
+      "expression": "rsiSeries[p2.index] ?? 50"
+    },
+    {
+      "id": "AST-FB-82",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 804,
+      "expression": "rsiSeries[evalIdx] ?? 50"
+    },
+    {
+      "id": "AST-FB-83",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 834,
+      "expression": "rsiSeries[evalIdx-1] || 50"
+    },
+    {
+      "id": "AST-FB-84",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 842,
+      "expression": "rsiSeries[evalIdx-1] || 50"
+    },
+    {
+      "id": "AST-FB-85",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 1078,
+      "expression": "c.volume || 0"
+    },
+    {
+      "id": "AST-FB-86",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 1079,
+      "expression": "candles[lastGlobalIdx].volume || 1"
+    },
+    {
+      "id": "AST-FB-87",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 1256,
+      "expression": "primaryIndicators.volumeProfilePOC || 0"
+    },
+    {
+      "id": "AST-FB-88",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 1414,
+      "expression": "dailyCandles[dailyCandles.length - 1]?.close || 0"
+    },
+    {
+      "id": "AST-FB-89",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 1585,
+      "expression": "primaryIndicators.volumeExpansionRatio || 1.0"
+    },
+    {
+      "id": "AST-FB-90",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 1600,
+      "expression": "h4Candles[h4Candles.length - 1]?.close || 0"
+    },
+    {
+      "id": "AST-FB-91",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 1602,
+      "expression": "h1Candles[h1Candles.length - 1]?.close || 0"
+    },
+    {
+      "id": "AST-FB-92",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 1604,
+      "expression": "cleanM15[cleanM15.length - 1]?.close || 0"
+    },
+    {
+      "id": "AST-FB-93",
+      "type": "numeric-fallback",
+      "file": "server\\quant-engine.ts",
+      "line": 1668,
+      "expression": "h4Candles[h4Candles.length - 1]?.close || 100"
+    },
+    {
+      "id": "AST-FB-94",
+      "type": "numeric-fallback",
+      "file": "server\\signal-db.ts",
+      "line": 505,
+      "expression": "existingOpenForSymbol.initialPrice || existingOpenForSymbol.entryZone?.currentPrice || 0"
+    },
+    {
+      "id": "AST-FB-95",
+      "type": "numeric-fallback",
+      "file": "server\\signal-db.ts",
+      "line": 506,
+      "expression": "s.entryZone?.currentPrice || s.currentPrice || 0"
+    },
+    {
+      "id": "AST-FB-96",
+      "type": "numeric-fallback",
+      "file": "server\\signal-db.ts",
+      "line": 565,
+      "expression": "frozenPreviousSnapshot.invalidationLevel || 0"
+    },
+    {
+      "id": "AST-FB-97",
+      "type": "numeric-fallback",
+      "file": "server\\signal-db.ts",
+      "line": 566,
+      "expression": "s.invalidationLevel || 0"
+    },
+    {
+      "id": "AST-FB-98",
+      "type": "numeric-fallback",
+      "file": "server\\signal-db.ts",
+      "line": 568,
+      "expression": "s.overallScore || 0"
+    },
+    {
+      "id": "AST-FB-99",
+      "type": "numeric-fallback",
+      "file": "server\\signal-db.ts",
+      "line": 568,
+      "expression": "frozenPreviousSnapshot.overallScore || 0"
+    },
+    {
+      "id": "AST-FB-100",
+      "type": "numeric-fallback",
+      "file": "server\\signal-db.ts",
+      "line": 571,
+      "expression": "frozenPreviousSnapshot.entryZone?.min || 0"
+    },
+    {
+      "id": "AST-FB-101",
+      "type": "numeric-fallback",
+      "file": "server\\signal-db.ts",
+      "line": 572,
+      "expression": "s.entryZone?.min || 0"
+    },
+    {
+      "id": "AST-FB-102",
+      "type": "numeric-fallback",
+      "file": "server\\signal-db.ts",
+      "line": 595,
+      "expression": "existingOpenForSymbol.initialPrice || existingOpenForSymbol.entryZone?.currentPrice || 0"
+    },
+    {
+      "id": "AST-FB-103",
+      "type": "numeric-fallback",
+      "file": "server\\sqlite-db.ts",
+      "line": 509,
+      "expression": "event.m15VolumeRatio ?? 0"
+    },
+    {
+      "id": "AST-FB-104",
+      "type": "numeric-fallback",
+      "file": "server\\sqlite-db.ts",
+      "line": 512,
+      "expression": "event.maxFavorableExcursion ?? 0"
+    },
+    {
+      "id": "AST-FB-105",
+      "type": "numeric-fallback",
+      "file": "server\\sqlite-db.ts",
+      "line": 513,
+      "expression": "event.maxAdverseExcursion ?? 0"
+    },
+    {
+      "id": "AST-FB-106",
+      "type": "numeric-fallback",
+      "file": "server\\strategy-contract-evaluator.ts",
+      "line": 388,
+      "expression": "candles[i - 1]?.high ?? 0"
+    },
+    {
+      "id": "AST-FB-107",
+      "type": "numeric-fallback",
+      "file": "server\\strategy-contract-evaluator.ts",
+      "line": 388,
+      "expression": "candles[i + 1]?.high ?? 0"
+    },
+    {
+      "id": "AST-FB-108",
+      "type": "numeric-fallback",
+      "file": "server\\telegram.ts",
+      "line": 338,
+      "expression": "op.quantDetails?.volumeSurgeRatio ?? 1.5"
+    },
+    {
+      "id": "AST-FB-109",
+      "type": "numeric-fallback",
+      "file": "server\\telegram.ts",
+      "line": 372,
+      "expression": "op.invalidationLevel || 0"
+    },
+    {
+      "id": "AST-FB-110",
+      "type": "numeric-fallback",
+      "file": "server\\telegram.ts",
+      "line": 526,
+      "expression": "outAsset.curatorScore ?? outAsset.overallScore ?? 70"
+    },
+    {
+      "id": "AST-FB-111",
+      "type": "numeric-fallback",
+      "file": "server\\telegram.ts",
+      "line": 527,
+      "expression": "inAsset.curatorScore ?? inAsset.overallScore ?? 80"
+    },
+    {
+      "id": "AST-FB-112",
+      "type": "numeric-fallback",
+      "file": "server\\verify-all-systems.ts",
+      "line": 119,
+      "expression": "analysis.signalStrengthScore || 0"
+    },
+    {
+      "id": "AST-FB-113",
+      "type": "numeric-fallback",
+      "file": "server\\z-score.ts",
+      "line": 47,
+      "expression": "candles[k].volume || 0"
+    },
+    {
+      "id": "AST-FB-114",
+      "type": "numeric-fallback",
+      "file": "server\\z-score.ts",
+      "line": 84,
+      "expression": "candles[i].volume || 0"
+    }
+  ]
+}

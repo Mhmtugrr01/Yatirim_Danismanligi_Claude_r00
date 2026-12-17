@@ -1,0 +1,176 @@
+[
+  {
+    "id": "C-01",
+    "title": "Skor ölçeği 100 vs 135",
+    "rules": [
+      "SCORE-001",
+      "SCORE-003"
+    ],
+    "decision": "D-01",
+    "status": "RESOLVED",
+    "note": "Karar 135; 100 yalnız gösterim normalizasyonu."
+  },
+  {
+    "id": "C-02",
+    "title": "Eşik 50 vs 68",
+    "rules": [
+      "SCORE-002"
+    ],
+    "decision": "D-02",
+    "status": "RESOLVED",
+    "note": "68/135 kilit."
+  },
+  {
+    "id": "C-03",
+    "title": "RSI zorunlu AND vs bonus",
+    "rules": [
+      "BOS-001",
+      "RSI-001"
+    ],
+    "decision": "D-03/D-04",
+    "status": "RESOLVED",
+    "note": "BOS zorunlu; RSI bonus."
+  },
+  {
+    "id": "C-04",
+    "title": "minTouches 2 vs 3",
+    "rules": [
+      "STRUCT-002"
+    ],
+    "decision": "D-08",
+    "status": "RESOLVED",
+    "note": "3."
+  },
+  {
+    "id": "C-05",
+    "title": "Lookback 14/50 vs 1500/1000/500/500/250",
+    "rules": [
+      "TF-002"
+    ],
+    "decision": "D-09",
+    "status": "RESOLVED",
+    "note": "Derin lookback kilit."
+  },
+  {
+    "id": "C-06",
+    "title": "15m sinyal TF vs yalnız teyit",
+    "rules": [
+      "TF-001"
+    ],
+    "decision": "D-07/D-05",
+    "status": "RESOLVED",
+    "note": "15m yalnız giriş."
+  },
+  {
+    "id": "C-07",
+    "title": "Canlı bar vs kapalı bar",
+    "rules": [
+      "TF-003"
+    ],
+    "decision": "D-05",
+    "status": "RESOLVED",
+    "note": "PROVISIONAL + 15m kapalı yayın."
+  },
+  {
+    "id": "C-08",
+    "title": "Sınıf başına 10 vs global 10",
+    "rules": [
+      "PORT-001"
+    ],
+    "decision": "D-06",
+    "status": "RESOLVED",
+    "note": "Radar sınıf-10; aktif global-10."
+  },
+  {
+    "id": "C-09",
+    "title": "BIST varsayılan açık vs kapalı",
+    "rules": [
+      "UNIV-001",
+      "UNIV-004"
+    ],
+    "decision": "D-10",
+    "status": "RESOLVED",
+    "note": "Kapalı + toggle."
+  },
+  {
+    "id": "C-10",
+    "title": "Yalnız altın vs 4 emtia",
+    "rules": [
+      "UNIV-005"
+    ],
+    "decision": "D-11",
+    "status": "RESOLVED",
+    "note": "Altın+gümüş+Brent+WTI."
+  },
+  {
+    "id": "C-11",
+    "title": "Destek kırılması short vs çıkış",
+    "rules": [
+      "PORT-002"
+    ],
+    "decision": "D-12",
+    "status": "RESOLVED",
+    "note": "Çıkış."
+  },
+  {
+    "id": "C-12",
+    "title": "%90 doğruluk vaadi vs doğruluk vaadi yasağı",
+    "rules": [
+      "CEO-002"
+    ],
+    "decision": null,
+    "status": "RESOLVED_BY_POLICY",
+    "note": "r04 kırmızı çizgisi: vaat yok; kalibrasyon var."
+  },
+  {
+    "id": "C-13",
+    "title": "Makro/tükeniş/S-R/MTF ağırlığı 15 vs 0",
+    "rules": [
+      "SCORE-004",
+      "SCORE-005"
+    ],
+    "decision": "D-13",
+    "status": "RESOLVED",
+    "note": "B ağırlıkları kilit: 45/30/10/15/15/10/5/5; N/A bileşen düşülüp kalan üzerinden 135’e normalize."
+  },
+  {
+    "id": "C-14",
+    "title": "T2 vs T3 %10 filtresi",
+    "rules": [
+      "TARGET-002"
+    ],
+    "decision": "D-02",
+    "status": "RESOLVED",
+    "note": "T2 kalan potansiyel."
+  },
+  {
+    "id": "C-15",
+    "title": "Sabit R vs yapısal hedefler",
+    "rules": [
+      "TARGET-001"
+    ],
+    "decision": null,
+    "status": "RESOLVED_BY_POLICY",
+    "note": "r04 §3.4: yapısal; sabit R yalnız fallback."
+  },
+  {
+    "id": "C-16",
+    "title": "Normalize 100 vs 135",
+    "rules": [
+      "SCORE-001"
+    ],
+    "decision": "D-01",
+    "status": "RESOLVED",
+    "note": "Gösterim normalizasyonu."
+  },
+  {
+    "id": "C-17",
+    "title": "Toplam 10 vs sınıf başına 10",
+    "rules": [
+      "PORT-001"
+    ],
+    "decision": "D-06",
+    "status": "RESOLVED",
+    "note": "Radar sınıf-10 / aktif global-10."
+  }
+]

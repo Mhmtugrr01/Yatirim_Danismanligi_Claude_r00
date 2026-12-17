@@ -1,0 +1,11 @@
+{
+  "generatedAt": "2026-11-27T10:15:44.428Z",
+  "filesScanned": 71,
+  "numericFallbacks": 0,
+  "realFallbacks": 0,
+  "benignFallbacks": 0,
+  "rankingFallbacks": 0,
+  "mathRandom": 0,
+  "slicedPivots": 0,
+  "findings": []
+}

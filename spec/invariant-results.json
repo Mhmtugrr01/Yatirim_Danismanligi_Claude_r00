@@ -1,0 +1,108 @@
+[
+  {
+    "id": "SPEC-LOCK",
+    "name": "Spec-lock bütünlüğü",
+    "status": "PASS",
+    "detail": "hash=983eebff166996ac…"
+  },
+  {
+    "id": "SCORE-B-PRODUCT",
+    "name": "C-13=B product weights + threshold",
+    "status": "PASS",
+    "detail": "weights=[45,30,10,15,15,10,5,5], threshold=68, engine=FAZ_F_SCORE_V3.0_B_NA"
+  },
+  {
+    "id": "FUNNEL-MONOTONIC",
+    "name": "Huni monotonluğu (varlık düzeyi)",
+    "status": "PASS",
+    "detail": "12 varlık, 12 bundle; geçen sayıları monoton.",
+    "evidence": "{\"UNIVERSE\":{\"stage\":\"UNIVERSE\",\"enteringCount\":12,\"passedCount\":12,\"rejectedCount\":0,\"rejectionHistogram\":{}},\"DATA_READY\":{\"stage\":\"DATA_READY\",\"enteringCount\":12,\"passedCount\":12,\"rejectedCount\":0,\"rejectionHistogram\":{}},\"TF_ANALYZED\":{\"stage\":\"TF_ANALYZED\",\"enteringCount\":12,\"passedCount\":12,\"rejectedCount\":0,\"rejectionHistogram\":{}},\"VALID_LINES\":{\"stage\":\"VALID_LINES\",\"enteringCount\":12,\"passedCount\":12,\"rejectedCount\":0,\"rejectionHistogram\":{\"No valid outer envelope lines satisfied noclip geometry\":7}},\"TOUCH_ARMED\":{\"stage\":\"TOUCH_ARMED\",\"enteringCount\":12,\"passedCount\":12,\"rejectedCount\":0,\"rejectionHistogram\":{\"State is FAKEOUT_REJECTED\":6}},\"CONFIRMED\":{\"stage\":\"CONFIRMED\",\"enteringCount\":12,\"passedCount\":12,\"rejectedCount\":0,\"rejectionHistogram\":{\"Breakout not confirmed on main TF (state: ARMED)\":192,\"Failed type-level validation gate\":36,\"H1 entry confirmation rejected (h1State: INVALID)\":19}},\"SCORE_GTE_50\":{\"stage\":\"SCORE_GTE_50\",\"enteringCount\":12,\"passedCount\":12,\"rejectedCount\":0,\"rejectionHistogram\":{}},\"VALID_STOP\":{\"stage\":\"VALID_STOP\",\"enteringCount\":12,\"passedCount\":12,\"rejectedCount\":0,\"rejectionHistogram\":{}},\"VALID_TARGETS\":{\"stage\":\"VALID_TARGETS\",\"enteringCount\":12,\"passedCount\":12,\"rejectedCount\":0,\"rejectionHistogram\":{\"Insufficient authentic targets found in target pool (1 < 3 required)\":12}},\"T2_REMAINING_POTENTIAL_GTE_10\":{\"stage\":\"T2_REMAINING_POTENTIAL_GTE_10\",\"enteringCount\":12,\"passedCount\":6,\"rejectedCount\":6,\"rejectionHistogram\":{\"T2 remaining potential 2.77% is below 10%\":60,\"T2 remaining potential 2.14% is below 10%\":32,\"T2 remaining potential 4.07% is below 10%\":6,\"T2 remaining potential 4.75% is below 10%\":2,\"T2 remaining potential 1.06% is below 10%\":36,\"T2 remaining potential 0.80% is below 10%\":38,\"T2 remaining potential 1.90% is below 10%\":9,\"T2 remaining potential 1.52% is below 10%\":5,\"T2 remaining potential 3.28% is below 10%\":1,\"T2 remaining potential 2.21% is below 10%\":4,\"T2 remaining potential 1.83% is below 10%\":17,\"T2 remaining potential 2.15% is below 10%\":9,\"T2 remaining potential 5.31% is below 10%\":2,\"T2 remaining potential 4.87% is below 10%\":3,\"T2 remaining potential 6.30% is below 10%\":2,\"T2 remaining potential 0.68% is below 10%\":28,\"T2 remaining potential 0.57% is below 10%\":68,\"T2 remaining potential 1.16% is below 10%\":66,\"T2 remaining potential 0.98% is below 10%\":4,\"T2 remaining potential 2.43% is below 10%\":5,\"T2 remaining potential 1.37% is below 10%\":2,\"T2 remaining potential 0.72% is below 10%\":27,\"T2 remaining potential 4.57% is below 10%\":3,\"T2 remaining potential 2.40% is below 10%\":6,\"T2 remaining potential 0.88% is below 10%\":8,\"T2 remaining potential 8.18% is below 10%\":1,\"T2 remaining potential 0.55% is below 10%\":37,\"T2 remaining potential 0.89% is below 10%\":21,\"T2 remaining potential 3.72% is below 10%\":8,\"T2 remaining potential 4.70% is below 10%\":3,\"T2 remaining potential 1.23% is below 10%\":12,\"T2 remaining potential 0.75% is below 10%\":8,\"T2 remaining potential 2.27% is below 10%\":1,\"T2 remaining potential 1.42% is below 10%\":3,\"T2 remaining potential 1.10% is below 10%\":10,\"T2 remaining potential 0.79% is below 10%\":22,\"T2 remaining potential 1.07% is below 10%\":1,\"T2 remaining potential 0.78% is below 10%\":1,\"T2 remaining potential 1.87% is below 10%\":6,\"T2 remaining potential 1.22% is below 10%\":41,\"T2 remaining potential 0.95% is below 10%\":40,\"T2 remaining potential 2.59% is below 10%\":19,\"T2 remaining potential 6.81% is below 10%\":8,\"T2 remaining potential 6.92% is below 10%\":1,\"T2 remaining potential 1.20% is below 10%\":31,\"T2 remaining potential 2.42% is below 10%\":4,\"T2 remaining potential 3.50% is below 10%\":6,\"T2 remaining potential 2.91% is below 10%\":26,\"T2 remaining potential 2.79% is below 10%\":9,\"T2 remaining potential 1.31% is below 10%\":5,\"T2 remaining potential 3.62% is below 10%\":1,\"T2 remaining potential 0.74% is below 10%\":45,\"T2 remaining potential 0.87% is below 10%\":21,\"T2 remaining potential 1.66% is below 10%\":14,\"T2 remaining potential 0.65% is below 10%\":8,\"T2 remaining potential 2.22% is below 10%\":2,\"T2 remaining potential 2.39% is below 10%\":17,\"T2 remaining potential 3.13% is below 10%\":1}},\"T2_RR_GTE_1_5\":{\"stage\":\"T2_RR_GTE_1_5\",\"enteringCount\":6,\"passedCount\":1,\"rejectedCount\":5,\"rejectionHistogram\":{\"T2 R:R ratio 0.60 is below 1.50\":3,\"T2 R:R ratio 0.69 is below 1.50\":1,\"T2 R:R ratio 0.35 is below 1.50\":5,\"T2 R:R ratio 0.24 is below 1.50\":2,\"T2 R:R ratio 0.36 is below 1.50\":1,\"T2 R:R ratio 0.41 is below 1.50\":2}},\"MTF_APPROVED\":{\"stage\":\"MTF_APPROVED\",\"enteringCount\":1,\"passedCount\":1,\"rejectedCount\":0,\"rejectionHistogram\":{}},\"DEDUP_CLUSTERED\":{\"stage\":\"DEDUP_CLUSTERED\",\"enteringCount\":1,\"passedCount\":1,\"rejectedCount\":0,\"rejectionHistogram\":{\"DEDUP_IDENTICAL_THESIS: Same symbol (AAPL), direction (LONG) and timeframe (4h) duplicate superseded by higher-ranked candidate 46f87e0c61999b8c1155473e8e994ea27245dd411582ffbd7277e639bb688167 (T2 R:R 1.74 vs 1.74)\":8}},\"TOP_10\":{\"stage\":\"TOP_10\",\"enteringCount\":1,\"passedCount\":1,\"rejectedCount\":0,\"rejectionHistogram\":{}}}"
+  },
+  {
+    "id": "PIPELINE-REAL-DATA",
+    "name": "Gerçek veri pipeline",
+    "status": "PASS",
+    "detail": "12 varlık, 12 bundle, 1 eligible, 1 curated; COMPLETED_WITH_OPPORTUNITIES.",
+    "evidence": "AAPL 4h LONG 135"
+  },
+  {
+    "id": "DIRECTION-CONSISTENCY",
+    "name": "Yön tutarlılığı",
+    "status": "PASS",
+    "detail": "Tüm adaylarda stop doğru tarafta."
+  },
+  {
+    "id": "RISK-POSITIVE-STRUCTURAL",
+    "name": "Risk pozitif / yapısal stop",
+    "status": "PASS",
+    "detail": "Stop>0, 3 hedef var, T2>=%10, RR>=1.5."
+  },
+  {
+    "id": "SCORE-B-SHADOW",
+    "name": "C-13=B before/after eligible",
+    "status": "PASS",
+    "detail": "productPool=1, beforeSpec68=0, afterB68=1, delta=+1. Eligible azalmadı.",
+    "evidence": "AAPL: oldSpec=60 -> productB=135"
+  },
+  {
+    "id": "LEDGER-INTEGRITY",
+    "name": "Ledger bütünlüğü",
+    "status": "PASS",
+    "detail": "1164 olay; 0 duplicate eventId.",
+    "evidence": ""
+  },
+  {
+    "id": "DETERMINISM",
+    "name": "Determinizm replay (scanId + candidateId)",
+    "status": "PASS",
+    "detail": "scanId eşit; 1 aday imzası birebir aynı.",
+    "evidence": "scanId=scan-4229597042a34cf0; 46f87e0c61999b8c1155473e8e994ea27245dd411582ffbd7277e639bb688167|AAPL|4h|LONG|135|322.2907|358.83|411.9593|431.7823|16.04|1.74"
+  },
+  {
+    "id": "ZERO-OPPORTUNITY-EXPLAIN",
+    "name": "0-fırsat açıklanabilirliği",
+    "status": "PASS",
+    "detail": "0 eligible; 4 gerekçeli ret; histogram 1.",
+    "evidence": "Insufficient canonical confirmed pivots (<2) | Insufficient canonical confirmed pivots (<2) | Insufficient canonical confirmed pivots (<2)"
+  },
+  {
+    "id": "AST-INDEX-DISCIPLINE",
+    "name": "Lokal/global indeks disiplini",
+    "status": "PASS",
+    "detail": "0 sliced-pivot kullanımı (legacy olabilir); kanonik hatta findCanonicalPivots kullanılmalı."
+  },
+  {
+    "id": "AST-FALLBACK-SCAN",
+    "name": "Literal fallback / Math.random AST taraması",
+    "status": "PASS",
+    "detail": "0 REAL, 0 BENIGN, 0 RANKING, 0 Math.random (0 numeric toplam). Tam liste: spec/ast-findings.json",
+    "evidence": "71 dosya tarandı; spec/ast-findings.json"
+  },
+  {
+    "id": "CALIBRATION-LIVE",
+    "name": "Kalibrasyon canlılığı",
+    "status": "PASS",
+    "detail": "resolved=1, brier=0.09, directional=100",
+    "evidence": "resolveDuePredictions=1"
+  },
+  {
+    "id": "DIST-ENDPOINT",
+    "name": "Dist + endpoint smoke",
+    "status": "PASS",
+    "detail": "health=ok; factoryStatus=true."
+  },
+  {
+    "id": "CHART-SIGNAL-EQUALITY",
+    "name": "Grafik ↔ sinyal eşitliği",
+    "status": "PASS",
+    "detail": "AAPL: BOS/sweep/FVG birebir aynı.",
+    "evidence": "{\"signalId\":\"46f87e0c61999b8c1155473e8e994ea27245dd411582ffbd7277e639bb688167\",\"timeframe\":\"4h\"}"
+  },
+  {
+    "id": "FUNNEL-FULL-UNIVERSE",
+    "name": "Tam evren taraması",
+    "status": "SKIP",
+    "detail": "Sandbox: tam evren makro/Binance TLS nedeniyle çalıştırılamadı; 12 likit ABD hissesiyle gerçek pipeline doğrulandı. Üretimde --full ile çalıştır.",
+    "evidence": "FULL_UNIVERSE_ENV_PARTIAL"
+  }
+]

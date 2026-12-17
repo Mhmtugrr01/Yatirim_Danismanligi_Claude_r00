@@ -1,0 +1,243 @@
+OLYMPUS — NİHAİ KANONİK MOTOR GEÇİŞİ VE ÜRETİM DOĞRULAMA PLANI (NİHAİ SÜRÜM)
+GLOBAL KURALLAR
+Repository içindeki mevcut kod, dosya ve çağrı zinciri başlangıç noktasıdır. Var olan motorları yeniden yazmadan önce gerçek production kullanımını kanıtla. Dosyanın/fonksiyonun mevcut olması doğru çalıştığı anlamına gelmez.
+Bir seferde yalnızca kendisine verilen fazı uygula. Sonraki fazın koduna geçme. Kabul koşulları karşılanmıyorsa dur, yalnızca başarısız maddeleri raporla.
+Ürün sahibi tarafından tanımlanan şu kurallar değiştirilemez:
+Fiyat grafiği kırılımı: 45 puan.
+RSI trend çizgisi kırılımı: 40 puan.
+Yönle uyumlu gerçek RSI pozitif/negatif uyumsuzluğu: 25 puan.
+Gerçek likidite sweep: 10 puan.
+Anlamlı hacim artışı veya azalışı: 15 puan.
+Maksimum ham skor: 135. Fırsat eşiği: ham skor >= 50.
+Üretim analiz zaman dilimleri: yalnızca 1h, 4h, 1d, 1w.
+M15, yeni fırsat üretiminden ve giriş teyidinden tamamen kaldırılacak — hem bağımsız tarama zaman dilimi olarak hem de başka zaman dilimlerini gate’leyen teyit mekanizması olarak.
+1h ana zaman dilimindeki fiyat kırılımı, kapalı 1h mumla doğrulanır; bu aynı mum teyittir, ikinci bir bar beklenmez.
+4h/1d/1w kırılımı için kendi mumunun kapanması zorunlu değildir; kırılım gözleminden (PIERCE) sonra gelen ilk kapalı H1 mumunun kapanışı teyit sayılır.
+Bir operative yapısal trend çizgisi en az üç bağımsız geçerli dokunuşa sahip olacak.
+Gerçek stop ve üç ayrı gerçek yapısal hedef zorunlu.
+T2 kalan potansiyeli >= %10. T2 R:R >= 1.5.
+Eksik veya doğrulanmamış veri olumlu kanıt sayılmayacak.
+Skor bileşenleri ikilidir: her bileşen ya tam puan ya 0 alır. Ara puan, interpolasyon, gizli ağırlık, farklı normalizasyon yasak. 135 puan 100'e sıkıştırılamaz. 0–100 confidence alanı gerekiyorsa yalnız ayrı gösterim alanıdır, fırsat eşiğinde kullanılamaz.
+Gerçek fiyat kırılımı ve zorunlu H1 teyidi birbirinden ayrı hard gate’lerdir. Skorun 50'yi geçmesi bu kapıların yerini tutamaz.
+Hacim bileşeni sabit formülle: teyit mumunun hacmi / önceki 20 kapalı H1 mumunun ortalama hacmi. Oran >= 1.5 veya <= 2/3 ise 15 puan; aksi halde 0. Önceki 20 geçerli mum yoksa hacim kanıtı UNKNOWN, puan 0. Bu eşik geliştirici tarafından değiştirilemez.
+Makro veri skora puan eklemez. Yalnızca ayrı veri-kalitesi ve piyasa-bağlamı kapısıdır. Zorunlu makro kanıtı doğrulanamıyorsa yeni giriş engellenir.
+Hiçbir üretim yolunda sentetik/mocked market verisi, varsayılan RSI/ATR/hacim, sentetik stop/hedef, tahmini event timestamp’i, sahte makro state veya sessiz timeframe ikamesi kullanılamaz.
+UNKNOWN, UNAVAILABLE, STALE, INVALID, HALT açık durumlar olarak korunur. Bilinmeyen veri 0/false/neutral/aligned/confirmed gibi olumlu bir varsayılanla değiştirilemez.
+Production finansal karar yolunda as any, as unknown as, skor tamiri, stop/hedef tamiri, sessiz hata yutma kullanılamaz.
+Veritabanı, geçmiş sinyal, olay ledger’ı, WAL/SHM, backtest geçmişi silinemez/sıfırlanamaz. Şema değişiklikleri sürümlü, idempotent, geri alınabilir migration ile yapılır.
+Her faz sonunda yalnız gerçekten çalıştırılan komutların ham çıktısı verilir. PASS/FAIL/UNVERIFIED dışında iddia kullanılamaz. Kanıtsız PASS yasak.
+Fonksiyonun yazılmış olması, test dosyasının varlığı, yorumda/dokümanda “PASS” yazması kabul kanıtı değildir. Gerçek production çağrı zinciri ve gerçek assertion zorunludur.
+Her faz raporu şunları içerir: değişen dosyalar, eski/yeni davranış, production import/call graph farkı, çalıştırılmış komutlar + ham çıktı, geçen testler, kalan testler, bilinen riskler, fazın PASS/FAIL sonucu.
+FAZ A — SALT OKUNUR FORENSIC AUDIT
+
+Kod/DB değişmez.
+
+Git branch/HEAD/status, tracked/untracked dosyalar ve veritabanı dosyalarının mevcut durumunu kaydet.
+Gerçek production full-scan çağrı zincirini çıkar: server.ts → scanner-service.ts → analyzeAssetOrchestrated() → executeCanonicalScanPipeline() → canonical opportunity → publication/database.
+analyzeAssetOrchestratedLegacy() için repo genelinde tam erişilebilirlik kanıtı çıkar: yalnız statik grep değil, server.ts’teki tüm route/endpoint tanımları, dinamik import() çağrıları, string-tabanlı fonksiyon dispatch’i (varsa) dahil kontrol edilir. Çağrı bulunmadan “aktif production authority” olduğunu iddia etme; çağrı bulunmadan “tamamen ölü kod” olduğunu da iddia etme — ikisi de kanıtla.
+Canonical pipeline’ın her sembol için ayrı mı, tüm evren için bir kez mi çalıştırıldığını kanıtla. orchestrator.ts:131’deki executeCanonicalScanPipeline([bundle], ...) çağrısının tek elemanlı dizi ile mi yapıldığı doğrulanır. canonical_scan_evidence kayıtlarının hangi kapsamda oluşturulduğu kanıtlanır.
+Skor, trend çizgisi, pivot, breakout, RSI, sweep, MTF, makro, stop, hedef, R ve Top-10 için gerçek production’da kullanılan fonksiyonları dosya/fonksiyon/satır düzeyinde listele.
+server/geometry/canonical-score.ts, breakout-engine.ts, canonical-mtf.ts, canonical-targets.ts, canonical-scan-pipeline.ts, production-truth-engine.ts dosyalarını ayrıntılı incele.
+Özellikle şu doğrulanmış riskleri teyit et (dosya/satır ile):
+canonical-score.ts içindeki eski 0–100 skor sözleşmesi.
+canonical-scan-pipeline.ts:242 — timeframesToScan dizisinde "15m"’nin bağımsız birincil tarama zaman dilimi olarak bulunması.
+canonical-scan-pipeline.ts:411-419 — isM15Confirmed kontrolünün 1h/4h/1d/1w dahil tüm zaman dilimlerini gate’lemesi.
+canonical-mtf.ts/canonical-scan-pipeline.ts:293 — activeOpposingBreakout: { exists: false } sabit placeholder’ı.
+Geometri/pipeline içindeki ATR fallback’leri.
+canonical-scan-pipeline.ts:643 — Math.min(enteringCount, rawPassed) ile huni sayılarının yapay sınırlandırılması.
+production-truth-engine.ts satır 92/113/122/131/140/149/194 — test kanıtına bağlanmamış sabit "PASS" kapıları.
+Canonical pipeline’ın tek sembollük bundle ile tekrar tekrar çağrılması.
+analyzeAssetOrchestratedLegacy()’nin erişilebilirlik durumu (madde 3).
+getSyntheticUsdtDCandles()’ın tüm gerçek çağrı noktaları (varsa).
+M15'in Timeframe tipinden veri çekme, ledger, score, MTF, UI ve backtest akışlarına kadar tüm bağımlılıkları.
+Eski cluster/curator/portfolio zincirinin canonical opportunity alanlarını değiştirip değiştirmediği.
+package.json scriptleri ile gerçek test dosyalarını karşılaştır. Mevcut testler yalnızca “bir şey üretildi mi” mi kontrol ediyor, yoksa doğru yön/level/state/red-reason doğrulaması mı yapıyor — kanıtla.
+Mevcut DB tablolarını, satır sayılarını, tarih aralıklarını, şema migration durumunu salt okunur incele.
+
+Çıktı: docs/PHASE_A_FORENSIC_AUDIT.md — her bulgu: ID | Severity | File:line | Function | Observed behavior | Why it is wrong | Production reachability | Exact fix | Required test
+
+Kapı: Kod değişmedi. DB değişmedi. Gerçek production call graph çıkarıldı. Aktif bug ile kullanılmayan legacy kod birbirinden kesin kanıtla ayrıldı. Her P0/P1 bulgusu gerçek kodla kanıtlandı.
+
+Raporu ver ve DUR.
+
+FAZ B — TEST İZOLASYONU VE PRODUCTION TRUTH DÜRÜSTLÜĞÜ
+
+Skor/entry/stop/hedef matematiği değişmez.
+
+Mevcut typecheck, build, test, test:unit, test:integration, test:live scriptlerini doğrula. Var olmayan komutun başarılı olduğunu iddia etme.
+Test ve backtest veritabanlarının production DB’ye yazmasını imkânsızlaştır. Test öncesi/sonrası production DB durumunu checksum ve satır sayılarıyla karşılaştır.
+production-truth-engine.ts’deki sabit "PASS" kapılarını (satır 92/113/122/131/140/149/194) kaldır. Build, look-ahead, DB izolasyonu, score, target, MTF, backtest gate’leri yalnızca ilgili gerçek test kanıtı varsa PASS olabilir.
+Gate status union’ını PASS | FAIL | UNVERIFIED yap. Gerekli test çalıştırılmamışsa UNVERIFIED; üretime hazır sonucu üretilmez.
+Production Truth, eski motor/config sürümüyle oluşturulmuş tarihsel bir kayıt üzerinden mevcut sürümün doğruluğunu iddia edemez. Engine/config sürümü eşleşmiyorsa eski kayıt geçmiş kanıt olarak kalır ama güncel readiness kanıtı değildir.
+Hata senaryoları yalnız izole test DB’sinde kontrollü fixture/fault injection ile test edilir; production provider’ını kesme veya production DB’ye bozuk kayıt yazma.
+canonical_scan_evidence kaydının bulunması tek başına mühendislik kapılarının geçtiği anlamına gelmez — “gerçek scan PASS” yalnız gerçek tarama yapıldığında üretilir.
+Tautological assert ve yalnız console log ile PASS üreten testleri tespit et. Gerçek assertion başarısızlığının exit code 1 ürettiğini doğrula.
+
+Kapı: Testler internetsiz deterministik çalışabiliyor. Production DB testlerden etkilenmiyor. Kanıtsız PASS üretilemiyor. Eski snapshot yeni motorun kanıtı sayılmıyor. Hiçbir strateji hesabı değiştirilmedi.
+
+Raporu ver ve DUR.
+
+FAZ C — GERÇEK VERİ BÜTÜNLÜĞÜ VE ZAMAN DİLİMİ GÜVENLİĞİ
+OHLCV doğrulaması tüm gerçek veri kaynaklarında: finite timestamp/OHLCV, fiyat>0, volume>=0, geçerli high/low sınırları, kesin artan ve tekil timestamp.
+Geçersiz OHLC close fiyatıyla tamir edilmez; geçersiz/eksik mum typed INVALID_CANDLE olarak reddedilir.
+Açık H1 mumu confirmation olarak kullanılmaz; kapanış durumu yalnız gerçek interval/timestamp bilgisiyle belirlenir.
+4H verisi bulunamayınca 1D muma düşülmediği mevcut davranış korunur ve regresyon testi eklenir. 1H→4H birleştirme güvenilir değilse DATA_UNAVAILABLE.
+Cache anahtarları sembol+TF+bar sayısı+provider ile ayrışır; eşzamanlı aynı istekte in-flight dedup korunur.
+Universe API hatası bootstrap listesini tam canlı evren gibi göstermez; gerçek evren büyüklüğü, provider sağlığı, eksik varlıklar raporlanır.
+Makro verilerin eksikliği/stale/provider hatası RANGE, neutral, confirmed olarak varsayılmaz.
+getSyntheticUsdtDCandles() üretim market-data modülünden kaldırılır (Faz A’da gerçek çağrı bulunmazsa dahi, ileride yanlışlıkla bağlanma riskine karşı kaldır veya açıkça TEST_ONLY olarak izole et). Yalnız CONSTRUCTED_MATH_ONLY türünde test fixture’ları açıkça işaretli kalabilir. Üretim kodunu import eden ama kullanılmayan yardımcı test dosyaları temizlenir.
+Mevcut veri sağlayıcıları ve 4H fallback davranışı testlerle doğrulanır. M15'i kullanan mevcut pipeline bu fazda henüz yeniden yazılmaz; geçişi Faz E’dedir.
+
+Kapı: Invalid OHLC, açık mum, eksik 4H, stale data, provider timeout, kısmi evren, makro veri eksikliği için ayrı negatif testler PASS. Gerçek olmayan USDT.D hiçbir production import zincirinde yok.
+
+Raporu ver ve DUR.
+
+FAZ D — CANONICAL PIVOT, DIŞ-ZARF VE RSI EVIDENCE MOTORLARI
+Mevcut canonical pivot ve outer-envelope modüllerini denetle; gereksiz ikinci geometry implementasyonu yazma.
+Tek authoritative pivot fonksiyonu findCanonicalPivots(), tek authoritative çizgi fonksiyonu findCanonicalOuterEnvelopes() olur.
+Production operative line en az üç bağımsız onaylanmış dokunuş gerektirir; DEFAULT_OUTER_ENVELOPE_CONFIG.minTouches buna göre düzeltilir. İki dokunuşlu çizgi yalnız provisional candidate.
+Aktif timeframe geometry: 1h LINEAR, 4h LINEAR, 1d LOGARITHMIC, 1w LOGARITHMIC. M15 yalnız eski DB kayıtlarını okuma/karşılaştırma amaçlıysa ayrı historical tipte kalabilir, aktif geometri konfigürasyonunda bulunamaz.
+ATR yetersiz/geçersizse ATR=1, 1e-6 veya başka varsayılan kullanılamaz; DATA_INSUFFICIENT_HISTORY veya INVALID_INDICATOR_INPUT ile durur.
+Pivotun oluştuğu zaman ile doğrulandığı zaman ayrıdır; sağ bar şartı tamamlanmadan pivot üretilemez.
+RSI 14-period Wilder hesaplamasında yetersiz veri varsa RSI serisi 50 ile doldurulmaz; sonuç UNAVAILABLE, RSI/divergence event’i üretilemez.
+RSI divergence yalnız son iki onaylı uygun fiyat/RSI pivot ilişkisiyle hesaplanır; gelecekte doğrulanacak RSI pivotu geçmişteki karara giremez.
+RSI trendline breakout ile RSI divergence ayrı event type, sourceId, timestamp, kanıt nesnesine sahiptir; biri diğerinin yerine kullanılamaz.
+Outer-envelope çizgileri yalnız geçmişte bilinen pivotlarla oluşturulur; kırılım barı çizginin kendi inşa geçerliliğini geriye dönük bozamaz.
+Üretim yolu dışında kalan eski geometry fonksiyonlarının nerede kaldığı raporlanır; henüz üretim kesimi yapılmaz.
+
+Kapı: 2-dokunuş/3-dokunuş testleri geçer. No-clip ve log/linear testleri geçer. Yetersiz ATR/pivot/RSI verisi sahte değer oluşturmaz. Gelecek barı değiştirmek geçmişteki pivot/çizgi/RSI kararını değiştirmez. Minimum beş sabitlenmiş fixture’da beklenen geometry sonucu doğrulanır.
+
+Raporu ver ve DUR.
+
+FAZ E — BREAKOUT LEDGER, M15'İN TAM KALDIRILMASI VE H1 CONFIRMATION
+
+Bu fazın sonunda yeni giriş teyidinin tek otoritesi verifyH1EntryConfirmation() olacaktır.
+
+A. Aktif ve tarihsel timeframe tipleri
+Yeni analiz için: ActiveScanTimeframe = '1h' | '4h' | '1d' | '1w'.
+Eski DB kayıtları gerekirse StoredHistoricalTimeframe içinde M15 içerebilir. Geçmiş M15 kayıtlarını H1 diye yeniden adlandırma ve silme.
+Üretim market-data çağrıları, canonical bundle, scanner, breakout ledger, scoring, MTF, API, chart, backtest içinde M15 yeni fırsat kararına katılamaz.
+canonical-scan-pipeline.ts:242 — timeframesToScan dizisinden "15m" kaldırılır; yalnız ["1h","4h","1d","1w"] taranır.
+canonical-scan-pipeline.ts:411-419 — isM15Confirmed kontrolü tamamen kaldırılır; yerine aşağıdaki B/C/D maddelerindeki verifyH1EntryConfirmation() mekanizması geçer.
+m15ConfirmationState, m15ConfirmedEventsCount ve M15'e özel aktif alanlar migration ile H1 karşılıklarına dönüştürülür; yeni alan isimleri/semantiği açıkça H1'dir.
+B. Breakout observation
+Tek authoritative event engine evaluateBreakStateWithLedger().
+Event kimliği: gerçek symbol + active timeframe + canonical line ID + yön + gerçek observation timestamp ile deterministic. Date.now(), 0 veya varsayılan değer market event timestamp’i olamaz.
+Her event ayrı saklar: breakoutObservedAt, requiredBreakLevel, primaryTimeframe, direction, lineId, snapshotId, h1ConfirmationTime, h1ConfirmationCandleId, state, invalidationReason.
+Fiyat kırılımı seviyesi: LONG → gerçek resistance outer-envelope seviyesi ile son onaylanmış yapısal tepenin maksimumu; SHORT → gerçek support outer-envelope seviyesi ile son onaylanmış yapısal dibin minimumu. Gerekli çizgi/pivot yoksa kırılım seviyesi üretilmez.
+C. 1H ana zaman dilimi
+1H’de yeni breakout yalnız kapalı H1 mumunun close değeri requiredBreakLevel üzerinde (LONG)/altında (SHORT) kapanıyorsa doğrulanır.
+Bu kapalı H1 mum aynı zamanda H1 teyididir; ikinci bir H1 mum zorunlu değildir.
+Açık H1 mumunun high/low seviyeyi geçmiş olması, kapanış teyidi oluşana kadar sinyal yayınlamaz.
+D. 4H/1D/1W ana zaman dilimi
+Gerçek zamanlı feed kırılım seviyesinin geçildiğini gözlemlediğinde event PIERCE’a geçebilir; ilgili 4H/1D/1W mumunun kapanması beklenmez.
+PIERCE tek başına fırsat değildir.
+Kırılım gözleminden sonra kapanan uygun H1 mumunda: LONG close > requiredBreakLevel, SHORT close < requiredBreakLevel.
+Kapanış zamanı breakoutObservedAt’tan sonra olmalı; önceki H1 kapanışı kullanılamaz. Açık mum, current price, 4H/1D/1W kapanışı veya eski M15 mumuyla teyit yapılamaz.
+Tarihsel OHLC’de gerçek intrabar gözlem zamanı kanıtlanamıyorsa gelecek veriyle zaman tahmini yapılmaz. Breakout observation yalnız sabitlenmiş H1 tarihsel serisinin nedensel kuralına göre oluşur; confirmation bundan sonraki kapalı H1 mumla test edilir. Bu muhafazakâr tarihsel kural ile gerçek zamanlı tick gözlemi birbirinden ayrılır.
+E. Ledger
+State geçişleri transaction ile kalıcı yazılır.
+DB commit/ACK olmadan event confirmed sayılmaz.
+Terminal event tekrar açılmaz; yeni gerçek olay ayrı event ID alır.
+H1 confirmation yok/invalid/stale/eksik veri ise new-entry gate FAIL olur.
+
+Kapı: M15 üretim karar zincirinde kalmamış — timeframesToScan ve isM15Confirmed dahil. 1H ana TF için closed-H1 tek bar doğru uygulanıyor. 4H/1D/1W kapanış beklemeden breakout gözlemi mümkün; sonrasında H1 kapanış teyidi zorunlu. Önceden kapanmış H1 mumuyla teyit mümkün değil. Ledger restart/replay/idempotency testleri geçiyor. Production import/call graph’ında ikinci confirmation otoritesi yok.
+
+Raporu ver ve DUR.
+
+FAZ F — TEK CANONICAL SKOR MOTORU: 0–135
+Tek authoritative fonksiyon calculateCanonicalOpportunityScore(). Mevcut canonical-score.ts içindeki eski 0–100 contract tamamen bu yeni sözleşmeyle değiştirilir.
+Bileşenler: priceBreakout 0/45, rsiBreakout 0/40, rsiDivergence 0/25, liquiditySweep 0/10, volumeChange 0/15.
+overallScore = sum(components), maksimum 135, threshold 50. Clamp, normalize, başka skorla birleştirme, score repair yasak.
+LONG ve SHORT ayrı skorlanır. Yönle uyumlu olmayan RSI/sweep kanıtı o yöne puan veremez.
+Fiyat kırılımı olmayan aday, RSI bileşenleri toplamı 50'yi geçse bile yeni sinyal olarak yayınlanamaz (price breakout hem skorlu bileşen hem ayrı hard gate’tir — Global Kural 5).
+RSI breakout ile divergence ayrı event/kanıttır; aynı kanıt iki bileşen için kullanılamaz.
+Sweep yalnız gerçek wick-sweep kanıtıyla puanlanır; UNKNOWN 0 puandır, scoring durumu ile hard gate durumu ayrı tutulur.
+Hacim, Global Kural 6'daki sabit H1 ratio formülüyle hesaplanır; hacim artışı/azalışı tek başına yön belirlemez.
+Makro bu skorun parçası değildir.
+Aynı sembol+timeframe+snapshot için iki yönün kendi skor/event kanıtı ayrı tutulur. İki yön de aynı anda >=50 ve tüm giriş kapıları PASS ise DIRECTIONAL_CONFLICT üretilir; otomatik yön seçimi yapılmaz.
+Mevcut 30/25/20/10/15, 40/20/15/15/10, 50/20/15/15, 40/40/10/10 skorları üretim karar zincirinden kaldırılır. Eski fonksiyonlar production score yazamaz. Kullanılmayan legacy modüller yalnız call-graph doğrulamasından sonra temizlenir.
+
+Zorunlu testler: yalnız fiyat=45 → fırsat yok; yalnız RSI kırılımı=40 → fiyat gate’i nedeniyle fırsat yok; fiyat+RSI=85; fiyat+divergence=70; RSI+divergence=65 (fiyat gate’i nedeniyle fırsat yok); sweep+hacim=25 → fırsat yok; fiyat+hacim=60, diğer hard gate’ler PASS ise uygun; tüm bileşenler=135; 100 üzerindeki skor kesilmez; direction-conflict testleri; her bileşen puanını destekleyen gerçek source/evidence ID.
+
+Kapı: Tek scorer, tek formül sürümü, raw 0–135 skor, threshold=50 gerçek production akışında çalışıyor. Legacy skor final opportunity’ye yazamıyor.
+
+Raporu ver ve DUR.
+
+FAZ G — STOP/HEDEF, MTF VE MAKRO KAPILARI
+A. Stop ve hedef
+Tek authoritative stop/target hesaplaması mevcut canonical stop/target motorlarında.
+Stop yalnız gerçek canonical invalidation/pivot/structural evidence’tan gelir; ATR ölçüm aracı olabilir ama stop seviyesini sentetik üretemez.
+Üç gerçek hedef, üç ayrı fiyat ve gerçek kaynak kanıtı taşır. LONG: entry<T1<T2<T3. SHORT: entry>T1>T2>T3.
+Hedefler primary TF ile adjacent higher TF sözleşmesine göre: 1h→4h, 4h→1d, 1d→1w. 1w için adjacent higher TF yok; lower TF ile ikame edilemez.
+canonical-scan-pipeline.ts hedef motoruna gerçek HTF pivot setlerini ve doğru timeframe’leri göndermeli.
+Gerçek target yoksa reject. ATR yüzde hedefi, sabit yüzde, entry çevresinde sentetik T1/T2/T3 yasak.
+Giriş fiyatı gerçek H1 confirmation close’udur. Current price ayrı güncel feed değeridir; entry=currentPrice varsayımı yok.
+T2 kalan potansiyel: LONG (T2-currentPrice)/currentPrice*100, SHORT (currentPrice-T2)/currentPrice*100.
+T2 R:R = abs(T2-entry)/abs(entry-stop).
+Potansiyel>=%10 ve R>=1.5 ayrı hard gate’lerdir.
+B. MTF
+MTF yeni pivot/breakout hesaplamaz; Faz D/E’deki canonical event/pivot/line nesnelerini tüketir.
+activeOpposingBreakout: { exists: false } sabit placeholder (canonical-scan-pipeline.ts:293) kaldırılır; gerçek aktif breakout ledger/snapshot üzerinden aranır.
+Genel üst-TF trend yönü tek başına reddetme nedeni değildir. Sert red yalnız gerçek, onaylı, hâlâ aktif, geçersiz kılınmamış karşıt kırılımla uygulanır.
+Veri yoksa MTF sonucu UNKNOWN olur; aligned/neutral kabul edilmez.
+C. Makro
+Makro skor katkısı yoktur.
+Zorunlu makro göstergeleri tek scan snapshot’ında gerçek kaynak/freshness bilgisiyle taşınır.
+Makro status: LIVE_VALIDATED, STALE, PARTIAL, ANOMALY, HALT, UNKNOWN.
+Zorunlu makro girdilerinden biri doğrulanamıyorsa yeni entry gate FAIL olur.
+Sentetik USDT.D, sahte OHLC, sabit dominance/volatility proxy, sessiz cached value doğrulanmış makro sayılmaz.
+
+Kapı: Stop/hedef, MTF, makro davranışı gerçek kaynak kanıtıyla bağlı. Hedef ve karşıt breakout fallback’leri yok. Eksik zorunlu veri entry sinyali üretmiyor.
+
+Raporu ver ve DUR.
+
+FAZ H — TEK FULL-UNIVERSE PIPELINE VE YAYIN MİMARİSİ
+scanner-service.ts tam evrenin candle bundle’larını oluşturmalı; executeCanonicalScanPipeline() çağrısı bütün evren için bir kez yapılmalı. Mevcut orchestrator.ts:131’deki sembol-başına [bundle] çağrı modeli production full-scan authority’si olamaz.
+Full scan için tek scan ID, tek snapshot timestamp, tek config/formula version, tek doğrulanmış makro snapshot.
+Her varlık/timeframe verisi bir kez alınır, doğrulanır, canonical pipeline’a taşınır. Veri eksikliği farklı TF veya sentetik değerle doldurulamaz.
+Tek canonical pipeline: UNIVERSE → DATA QUALITY → STRUCTURE → VALID LINES → PRICE BREAKOUT → H1 CONFIRMATION → CANONICAL SCORE → STOP → T1/T2/T3 → T2 POTENTIAL → T2 R:R → MTF/MACRO → DEDUPLICATION → RANKING/TOP 10.
+Stage sayıları gerçek aday ID setlerinden hesaplanır. canonical-scan-pipeline.ts:643’teki Math.min() ile bozuk huni sayısı gizleme kaldırılır. Stage invariants ihlal edilirse pipeline FAIL.
+canonical_scan_evidence her full scan için tek kalıcı kayıt içerir. Sembol başına kayıt full scan sayılmaz.
+marketSilenceJustified yalnız gerekli data/TF coverage ve tüm correctness gate’leri PASS olduğunda true olabilir. Evren/pipeline/data hatası olan scan piyasa sessizliği değildir.
+Başarılı DB write ACK’si olmadan scan complete bildirilmez.
+analyzeAssetOrchestratedLegacy() ve diğer eski engine’ler için tüm repository call graph doğrulanır (Faz A’nın kanıtına dayanarak). Aktif kullanım yoksa kontrollü kaldırılır veya açıkça production’dan izole edilir.
+Canonical fırsatın core alanları yalnız canonical pipeline’dan gelir. Cluster/curator/portfolio/CEO katmanları score/direction/entry/stop/target/RR/evidence değiştiremez.
+Downstream sistemler yalnız canonical eligible opportunity’leri gruplar/sıralar/risk tahsisi yapar; ikinci bir fırsat skor/target/MTF motoru olamaz.
+API, SSE, kokpit, grafik, Telegram aynı canonical kayıtlı objeyi gösterir. UI eksik alanı sentetik değerle doldurmaz, yeni geometry/score üretmez.
+Aynı event tekrar yayımlanamaz. Sinyal update/reversal/close kayıtları idempotent ve tarihsel izlenebilir.
+
+Kapı: Tek full-universe scan pipeline çağrısı, tek scan evidence row. Top-10 yalnız tam uygun havuzdan. Tek canonical final score/stop/target/MTF authority. DB persistence ACK, API, UI, Telegram aynı sayısal verileri kullanıyor. Legacy/secondary decision path’leri architecture testleriyle engelleniyor.
+
+Raporu ver ve DUR.
+
+FAZ I — GERÇEK TARİHSEL REGRESYON, BACKTEST VE NİHAİ PRODUCTION TRUTH
+A. Backtest
+Backtest, canlı üretimde kullanılan aynı canonical geometry/event/H1 confirmation/score/stop/target/MTF/macro kodunu kullanır; gizli alternatif formül yok.
+Dataset sabit, kaynaklı, timeframe doğrulanmış, checksum’lı.
+Sentetik fixture yalnız unit test içindir; historical performance proof değildir.
+Her tarihsel karar sadece o an ve öncesinde bilinen veriyle oluşur; pivot confirmation future leak içermez.
+Aynı mumda hem stop hem hedef vuruluyorsa muhafazakâr dolum kuralı kullanılır (iyimser sıra varsayılmaz).
+Fee/spread/slippage/maliyetler ayrı config ve ayrı raporla gösterilir.
+Sabit tarihli, gerçek kaynaklı en az beş tarihsel vaka üzerinde beklenen yön, event zamanı, break level, H1 confirmation zamanı, skor bileşenleri, stop/target, red gerekçesi doğrulanır.
+Vaka yalnız fonksiyonun sonuç üretmesine göre PASS olamaz; beklenen değer/yön assertion ile karşılaştırılır.
+B. Production Truth
+Her zorunlu gate gerçek kanıtla PASS alır. Test edilmediyse UNVERIFIED.
+Eski engine/config version ile üretilmiş scan yeni sistemin hazır olduğuna kanıt olamaz.
+Failure outcome senaryoları yalnız izole test DB/fault-injection ile test edilir; production provider’ı kapatılmaz, production DB değiştirilmez.
+Beş nihai outcome (DOGRULANAMADI, PIPELINE_HATASI, VERI_ALTYAPISI_HATASI, UYGUN_FIRSAT_BULUNDU, DOGRULANMIS_PIYASA_SESSIZLIGI) test ortamında gerçek fonksiyon yürütülerek doğrulanır, elle yazılmış raporla değil.
+Tek gerçek üretim smoke scan yalnız tüm önceki kapılar PASS olduğunda yapılır; scan ID, provider coverage, stage counters, Top-10 aynı DB kaydından doğrulanır.
+Gerçek fırsat çıkmazsa sahte fırsat oluşturulmaz; ilk sıfırlanan huni aşaması ve tam red histogramı gösterilir.
+“Üretime hazır” ifadesi yalnız tüm zorunlu kapılar PASS olduğunda kullanılabilir.
+
+Zorunlu komutlar (gerçekten çalıştırılır): npm run typecheck, npm run build, npm test, npm run test:unit, npm run test:integration, npm run test:regression, npm run test:historical. Son iki komut yoksa gerçek regresyon/tarihsel test suite’leri oluşturulup bağlanır — yalnız script adı eklemek yetmez. Her komut için ham stdout/stderr + exit code. Çalıştırılmamış testler PASS sayılmaz.
+
+Kapı: Tüm zorunlu correctness/architecture testleri PASS. Tarihsel regresyonlar doğru yön/zaman doğruluyor. Production Truth kapıları gerçek kanıta bağlı. Gerçek production scan tek canonical full-universe kaydıyla kanıtlanmış. Hiçbir başarısız/doğrulanmamış kapı PASS gösterilmemiş.
+
+Final raporu ver ve DUR.
+
+NİHAİ BİTİŞ KURALI
+
+Sistem yalnızca bu dokümandaki bütün fazlar sırayla uygulanıp kendi kabul kapılarını geçtiğinde tamamlandı sayılır. “Dosya mevcut”, “fonksiyon eklendi”, “dokümanda PASS”, “konsola PASS yazdırıldı”, “birim testinde mock çalıştı” tamamlanma kanıtı değildir.
+
+Amaç daha çok sinyal üretmek değil, yalnız gerçek piyasa kanıtıyla doğrulanabilen ve tüm hard gate’leri geçen fırsatları üretmektir.
