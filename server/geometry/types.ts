@@ -682,6 +682,11 @@ export interface CanonicalCandidateOpportunity {
   readonly dataSourceProvider?: string;
   readonly lastClosedCandleTime?: string;
   readonly breakoutEventId?: string;
+  // Spec kernel values (§6.10 TP, §9 FOP); set by the canonical scan pipeline.
+  readonly specTp?: number;
+  readonly specFop?: number;
+  readonly specEligible?: boolean;
+  readonly specReasons?: readonly string[];
 }
 
 export interface CanonicalScanPipelineResult {

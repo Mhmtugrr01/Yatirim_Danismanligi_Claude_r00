@@ -67,6 +67,9 @@ import {
   CANONICAL_ELIGIBILITY_THRESHOLD
 } from "./canonical-score";
 import { finiteNumber } from "../utils/integrity";
+import { bridgeEvidenceFromLegacy } from "../spec/legacy-extract.mjs";
+import { specTechScore, specRankItem } from "../spec/canonical-bridge.mjs";
+import { compareSpecOpportunities, SPEC_ELIGIBILITY_THRESHOLD } from "../spec/opportunity-ranking.mjs";
 import { calculateCanonicalStop } from "./canonical-stop";
 import { calculateCanonicalTargets, evaluateCanonicalRiskReward } from "./canonical-targets";
 import {
@@ -89,66 +92,16 @@ export const TIMEFRAME_RANK_ORDER: Record<Timeframe, number> = {
 };
 
 /**
- * FAZ 13 ASYMMETRIC RETURN RANKING COMPARATOR
- * 
- * Strict Hierarchical Tie-Breaker:
- * 1. T2 R:R azalan (descending)
- * 2. -> T2 güncel-fiyat kalan potansiyeli azalan (descending)
- * 3. -> T3 kalan potansiyeli azalan (descending)
- * 4. -> canonical skor azalan (descending)
- * 5. -> çizgi derecesi/kalitesi (grade) azalan (descending)
- * 6. -> teyit tazeliği (confirmedAt timestamp) azalan (newer first)
- * 7. -> TF önceliği (4h > 1d > 1w > 1h > 15m)
- * 8. -> sembol artan (alphabetical)
- * 9. -> olay kimliği artan (alphabetical)
+ * Spec §9 order: eligible first, FOP descending, R/R descending, symbol, candidateId (server/spec/opportunity-ranking.mjs).
  */
 export function compareAsymmetricOpportunities(
   a: CanonicalCandidateOpportunity,
   b: CanonicalCandidateOpportunity
 ): number {
-  // 1. T2 R:R azalan
-  if (Math.abs(b.t2RiskRewardRatio - a.t2RiskRewardRatio) > 0.0001) {
-    return b.t2RiskRewardRatio - a.t2RiskRewardRatio;
-  }
-  // 2. T2 güncel-fiyat kalan potansiyeli azalan
-  if (Math.abs(b.t2RemainingPotentialPct - a.t2RemainingPotentialPct) > 0.0001) {
-    return b.t2RemainingPotentialPct - a.t2RemainingPotentialPct;
-  }
-  // 3. T3 kalan potansiyeli azalan
-  const aT3 = a.t3RemainingPotentialPct ?? 0;
-  const bT3 = b.t3RemainingPotentialPct ?? 0;
-  if (Math.abs(bT3 - aT3) > 0.0001) {
-    return bT3 - aT3;
-  }
-  // 4. Canonical skor azalan
-  if (b.overallScore !== a.overallScore) {
-    return b.overallScore - a.overallScore;
-  }
-  // 5. Çizgi derecesi/kalitesi (grade) azalan
-  const aGrade = a.lineGrade ?? (a.outerEnvelopeLine?.degree ?? a.outerEnvelopeLine?.touchCount ?? 2);
-  const bGrade = b.lineGrade ?? (b.outerEnvelopeLine?.degree ?? b.outerEnvelopeLine?.touchCount ?? 2);
-  if (bGrade !== aGrade) {
-    return bGrade - aGrade;
-  }
-  // 6. Teyit tazeliği (confirmedAt timestamp) azalan
-  const aFresh = a.confirmedAt ?? a.createdAt;
-  const bFresh = b.confirmedAt ?? b.createdAt;
-  if (bFresh !== aFresh) {
-    return bFresh - aFresh;
-  }
-  // 7. TF önceliği (4h > 1d > 1w > 1h > 15m)
-  const aTf = TIMEFRAME_RANK_ORDER[a.timeframe] ?? 0;
-  const bTf = TIMEFRAME_RANK_ORDER[b.timeframe] ?? 0;
-  if (bTf !== aTf) {
-    return bTf - aTf;
-  }
-  // 8. Sembol artan (alphabetical)
-  const symCmp = a.symbol.localeCompare(b.symbol);
-  if (symCmp !== 0) {
-    return symCmp;
-  }
-  // 9. Olay kimliği artan (alphabetical)
-  return a.candidateId.localeCompare(b.candidateId);
+  return compareSpecOpportunities(
+    { candidateId: a.candidateId, symbol: a.symbol, fopValue: a.specFop ?? -1, rr: a.t2RiskRewardRatio, eligible: a.specEligible === true },
+    { candidateId: b.candidateId, symbol: b.symbol, fopValue: b.specFop ?? -1, rr: b.t2RiskRewardRatio, eligible: b.specEligible === true }
+  );
 }
 
 export interface AssetCandleBundle {
@@ -507,10 +460,14 @@ export async function executeCanonicalScanPipeline(
         passedCandidatesByStage.CONFIRMED.push(candidateKey);
         recordStage("CONFIRMED", candidateKey, symbol, tf, "PASSED", undefined, `H1=CONFIRMED, M15=${m15Entry.status}`, "CONFIRMED", [ledgerEntry.eventId]);
 
+        // The RSI engine reads candidate.candles1h / candles4h (canonical-score.ts); without them every
+        // RSI evidence was UNAVAILABLE and the spec TP could not count RSI (Codex 2026-12-18).
         const candidate: ValidatedBreakoutCandidate = {
           ledgerEntry: ledgerEntry as any,
           envelopeLine: line,
-          anchorCandle: currentCandle
+          anchorCandle: currentCandle,
+          candles1h: (asset.datasets["1h"] as any) || undefined,
+          candles4h: (asset.datasets["4h"] as any) || undefined
         };
 
         if (!isValidatedBreakoutCandidate(candidate)) {
@@ -534,23 +491,52 @@ export async function executeCanonicalScanPipeline(
           mtfApproved: !mtfForScore.isHardRejected
         });
 
-        if (!scoreResult.isEligible) {
+        // Spec §6.10: SCORE_GTE_50 is the spec Technical Score (TP >= 50, never rescaled) plus the
+        // structural price breakout. The legacy 0-135 overallScore is kept for display only.
+        // RSI evidence must agree with the trade direction (Codex 2026-12-18). The legacy component
+        // scores cannot tell (its break check falls through to any break), so direction is read from
+        // the evidence itself: a divergence type names BULLISH/BEARISH (regular or hidden); a detected
+        // RSI line break without a break type has an unknown direction and is unavailable, not counted.
+        const legacyEv: any = scoreResult.evidences;
+        const tradeIsLong = ledgerEntry.direction === "UP";
+        const brk = legacyEv.rsiBreakout;
+        const brkType = String(brk?.value?.trendlineBreakType ?? "").toUpperCase();
+        const brkDetected = brk?.value?.trendlineBreakDetected === true;
+        const dv = legacyEv.rsiDivergence;
+        const dvType = String(dv?.value?.divergenceType ?? "").toUpperCase();
+        const alignedEvidences = {
+          ...legacyEv,
+          rsiBreakout: brk && (brkDetected && brkType === ""
+            ? { ...brk, status: "UNAVAILABLE" }
+            : { ...brk, value: { ...(brk.value ?? {}), trendlineBreakDetected: brkDetected && (tradeIsLong ? /BULL|UP/ : /BEAR|DOWN/).test(brkType) } }),
+          rsiDivergence: dv && { ...dv, value: { ...(dv.value ?? {}), divergenceDetected: dv.value?.divergenceDetected === true && dvType.includes(tradeIsLong ? "BULL" : "BEAR") } }
+        };
+        const specTech = specTechScore(bridgeEvidenceFromLegacy({
+          evidences: alignedEvidences,
+          lineConfirmed: true,
+          breakState: "CONFIRMED",
+          // The engine has no structure (BOS/CHoCH) detector yet (spec §6.5): the conservative
+          // LINE_BREAK_ONLY multiplier (0.75) applies until it exists; never a guessed better class.
+          structure: "LINE_BREAK_ONLY",
+          rsiOffsetBars: 0
+        }));
+        if (scoreResult.components.priceBreakout !== 45 || !specTech.eligible) {
           recordStage(
             "SCORE_GTE_50",
             candidateKey,
             symbol,
             tf,
             "REJECTED",
-            `Score ${scoreResult.overallScore} is below threshold ${CANONICAL_ELIGIBILITY_THRESHOLD} or price breakout gate failed`,
-            scoreResult.overallScore,
-            CANONICAL_ELIGIBILITY_THRESHOLD,
+            `Spec TP ${specTech.score} is below ${SPEC_ELIGIBILITY_THRESHOLD} or price breakout gate failed`,
+            specTech.score,
+            SPEC_ELIGIBILITY_THRESHOLD,
             [candidate.ledgerEntry.eventId]
           );
           continue;
         }
 
         passedCandidatesByStage.SCORE_GTE_50.push(candidateKey);
-        recordStage("SCORE_GTE_50", candidateKey, symbol, tf, "PASSED", undefined, scoreResult.overallScore, CANONICAL_ELIGIBILITY_THRESHOLD, [candidate.ledgerEntry.eventId]);
+        recordStage("SCORE_GTE_50", candidateKey, symbol, tf, "PASSED", undefined, specTech.score, SPEC_ELIGIBILITY_THRESHOLD, [candidate.ledgerEntry.eventId]);
 
         // Step E: Canonical Stop Calculation (Faz 8)
         const entryPrice = ledgerEntry.confirmedPrice || currentCandle.close;
@@ -597,21 +583,49 @@ export async function executeCanonicalScanPipeline(
           targets: targetsResult
         });
 
-        if (rrEval.t2RemainingPotentialPct < 10) {
-          recordStage("T2_REMAINING_POTENTIAL_GTE_10", candidateKey, symbol, tf, "REJECTED", `T2 remaining potential ${rrEval.t2RemainingPotentialPct.toFixed(2)}% is below 10%`, rrEval.t2RemainingPotentialPct, 10, [ledgerEntry.eventId]);
+        // Spec §9 remaining-return minimum by timeframe (non-late): 1w/1d 15, 4h 10, 1h 6, 15m 3.
+        const specRemainingMin = tf === "1w" || tf === "1d" ? 15 : tf === "4h" ? 10 : tf === "1h" ? 6 : 3;
+        if (rrEval.t2RemainingPotentialPct < specRemainingMin) {
+          recordStage("T2_REMAINING_POTENTIAL_GTE_10", candidateKey, symbol, tf, "REJECTED", `T2 remaining potential ${rrEval.t2RemainingPotentialPct.toFixed(2)}% is below ${specRemainingMin}%`, rrEval.t2RemainingPotentialPct, specRemainingMin, [ledgerEntry.eventId]);
           continue;
         }
 
         passedCandidatesByStage.T2_REMAINING_POTENTIAL_GTE_10.push(candidateKey);
-        recordStage("T2_REMAINING_POTENTIAL_GTE_10", candidateKey, symbol, tf, "PASSED", undefined, rrEval.t2RemainingPotentialPct, 10, [ledgerEntry.eventId]);
+        recordStage("T2_REMAINING_POTENTIAL_GTE_10", candidateKey, symbol, tf, "PASSED", undefined, rrEval.t2RemainingPotentialPct, specRemainingMin, [ledgerEntry.eventId]);
 
-        if (rrEval.t2RiskRewardRatio < 1.5) {
-          recordStage("T2_RR_GTE_1_5", candidateKey, symbol, tf, "REJECTED", `T2 R:R ratio ${rrEval.t2RiskRewardRatio.toFixed(2)} is below 1.50`, rrEval.t2RiskRewardRatio, 1.5, [ledgerEntry.eventId]);
+        // Spec §9: non-late entries need R/R(T2) >= 2.0 (the stage keeps its historical name).
+        if (rrEval.t2RiskRewardRatio < 2) {
+          recordStage("T2_RR_GTE_1_5", candidateKey, symbol, tf, "REJECTED", `T2 R:R ratio ${rrEval.t2RiskRewardRatio.toFixed(2)} is below 2.00`, rrEval.t2RiskRewardRatio, 2, [ledgerEntry.eventId]);
+          continue;
+        }
+
+        // Remaining spec §9 gates and the FOP, decided before this stage is recorded as passed.
+        const spec = specRankItem({
+          candidateId: ledgerEntry.eventId,
+          symbol,
+          tf,
+          breakState: "CONFIRMED",
+          rr: rrEval.t2RiskRewardRatio,
+          remainingReturnPct: rrEval.t2RemainingPotentialPct,
+          riskPerUnit: Math.abs(entryPrice - stopResult.stopPrice),
+          tech: specTech,
+          macroScore: null,
+          akd: null,
+          nestedTfCount: 1 + mtfForScore.alignedHigherTfCount,
+          strategic: { onList: false, skp: null },
+          isLate: false,
+          latePenalty: 0,
+          counterTrend: mtfForScore.isCounterTrend,
+          dataQuality: "OK",
+          riskVeto: false
+        });
+        if (!spec.eligible) {
+          recordStage("T2_RR_GTE_1_5", candidateKey, symbol, tf, "REJECTED", `Spec gates: ${spec.reasons.join(", ")}`, rrEval.t2RiskRewardRatio, 2, [ledgerEntry.eventId]);
           continue;
         }
 
         passedCandidatesByStage.T2_RR_GTE_1_5.push(candidateKey);
-        recordStage("T2_RR_GTE_1_5", candidateKey, symbol, tf, "PASSED", undefined, rrEval.t2RiskRewardRatio, 1.5, [ledgerEntry.eventId]);
+        recordStage("T2_RR_GTE_1_5", candidateKey, symbol, tf, "PASSED", undefined, rrEval.t2RiskRewardRatio, 2, [ledgerEntry.eventId]);
 
         // Step H: Canonical MTF Context & Hard Rejection (Faz 9)
         const mtfRes: CandidateMTFContextResult = mtfForScore;
@@ -669,7 +683,11 @@ export async function executeCanonicalScanPipeline(
           scanId,
           dataSourceProvider,
           lastClosedCandleTime,
-          breakoutEventId: ledgerEntry.eventId
+          breakoutEventId: ledgerEntry.eventId,
+          specTp: spec.tp,
+          specFop: spec.fopValue,
+          specEligible: spec.eligible,
+          specReasons: spec.reasons
         });
       }
     }
@@ -831,6 +849,10 @@ export async function executeCanonicalScanPipeline(
         direction: c.direction,
         timeframe: c.timeframe,
         overallScore: c.overallScore,
+        specTp: c.specTp,
+        specFop: c.specFop,
+        specEligible: c.specEligible,
+        specReasons: c.specReasons,
         entryPrice: c.entryPrice,
         currentPrice: c.currentPrice,
         stopPrice: c.stopPrice,
@@ -986,6 +1008,10 @@ export function canonicalOpportunityToSignalOpportunity(
       t3: { price: t3, percentage: +t3Pct.toFixed(2), rr: rr3, allocation: 30 }
     },
     overallScore: canonical.overallScore,
+    specTp: canonical.specTp,
+    specFop: canonical.specFop,
+    specEligible: canonical.specEligible,
+    specReasons: canonical.specReasons,
     confidenceLabel,
     primaryTimeframe: canonical.timeframe,
     riskRewardRatio: canonical.t2RiskRewardRatio,

@@ -281,12 +281,15 @@ export function generateCanonicalRsiEvidence(
     divergenceDetected: boolean;
     divergenceType: string;
     trendlineBreakDetected: boolean;
+    trendlineBreakType: "BULLISH" | "BEARISH" | "NONE";
   }> = {
     value: {
       rsiValue: currentRsi,
       divergenceDetected: divDetected,
       divergenceType: divType,
-      trendlineBreakDetected: tlBreakDetected
+      trendlineBreakDetected: tlBreakDetected,
+      // Direction of the RSI line break: consumers must not count a break against the trade.
+      trendlineBreakType: tlBreakType
     },
     source: "CANONICAL_RSI_ENGINE",
     sourceTime,
