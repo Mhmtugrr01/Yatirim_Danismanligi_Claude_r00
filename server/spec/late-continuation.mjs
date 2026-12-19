@@ -110,6 +110,7 @@ function requireString(v, name) {
  *   barsSinceBreak: number,
  *   breakPrice: number,
  *   currentPrice: number,
+ *   reasons: string[],
  * }}
  */
 export function evaluateLateContinuation(input) {
@@ -170,10 +171,18 @@ export function evaluateLateContinuation(input) {
     1 - barsSinceBreak / FRESHNESS_DECAY_BARS,
   );
 
-  const eligible =
-    reward > 0 &&
-    remainingReturnPct >= minRemaining &&
-    rr >= LATE_MIN_RR;
+  // A continuation requires price beyond the broken level (spec §6.9).
+  const priceBeyondBreak =
+    side === 'LONG' ? currentPrice > breakPrice : currentPrice < breakPrice;
+
+  /** @type {string[]} */
+  const reasons = [];
+  if (!priceBeyondBreak) reasons.push('PRICE_NOT_BEYOND_BREAK');
+  if (!(reward > 0)) reasons.push('T2_WRONG_SIDE');
+  if (!(remainingReturnPct >= minRemaining)) reasons.push('REMAINING_RETURN_BELOW_LATE_MIN');
+  if (!(rr >= LATE_MIN_RR)) reasons.push('RR_BELOW_LATE_MIN');
+
+  const eligible = reasons.length === 0;
 
   return {
     label: eligible ? 'LATE_CONTINUATION' : 'EXTENDED_NOT_ENTRY',
@@ -184,5 +193,6 @@ export function evaluateLateContinuation(input) {
     barsSinceBreak,
     breakPrice,
     currentPrice,
+    reasons,
   };
 }
