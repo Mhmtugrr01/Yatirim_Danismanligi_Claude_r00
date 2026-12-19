@@ -172,6 +172,9 @@ export function canPyramid(input) {
   if (typeof currentRiskUsd !== 'number' || !Number.isFinite(currentRiskUsd)) {
     throw new Error('canPyramid: currentRiskUsd must be a finite number');
   }
+  if (currentRiskUsd < 0) {
+    throw new Error('canPyramid: currentRiskUsd must be non-negative');
+  }
   if (typeof addRiskUsd !== 'number' || !Number.isFinite(addRiskUsd)) {
     throw new Error('canPyramid: addRiskUsd must be a finite number');
   }

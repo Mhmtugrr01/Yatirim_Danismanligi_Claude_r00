@@ -73,6 +73,9 @@ export function classifyBreakoutState(input) {
     previousState,
   } = input ?? {};
 
+  if (tf !== '15m' && tf !== '1h' && tf !== '4h' && tf !== '1d' && tf !== '1w') {
+    throw new Error(`classifyBreakoutState: unknown timeframe ${String(tf)}`);
+  }
   if (direction !== 'UP' && direction !== 'DOWN') {
     throw new Error(`classifyBreakoutState: invalid direction ${String(direction)}`);
   }

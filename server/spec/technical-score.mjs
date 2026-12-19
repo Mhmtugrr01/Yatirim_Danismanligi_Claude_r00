@@ -143,7 +143,7 @@ function isString(v) {
  * @returns {boolean}
  */
 function isRvol(v) {
-  return v === null || isFiniteNumber(v);
+  return v === null || (isFiniteNumber(v) && v >= 0);
 }
 
 /**

@@ -75,6 +75,10 @@ function inspectEntry(entry) {
     errors.push(`invalid status '${String(entry.status)}' (must be PROV or APPROVED)`);
   }
 
+  if (has('value') && entry.value === undefined) {
+    errors.push('value must not be undefined');
+  }
+
   if (has('version') && typeof entry.version !== 'string') {
     errors.push('version must be a string');
   }
