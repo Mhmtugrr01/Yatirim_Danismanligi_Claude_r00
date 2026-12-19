@@ -49,6 +49,14 @@ export const GLOBAL_MAX_PORTFOLIO_CAPACITY = 10;
  * Kriter 1 (Skor Histerezisi): Skor titremesini engellemek için en az 5.0 puan fark.
  */
 export const HYSTERESIS_DELTA_SCORE = 5.0;
+// Spec §11.3 radar hysteresis: a newcomer replaces the weakest only with FOP >= weakest FOP + 8.
+export const SPEC_FOP_ENTRY_MARGIN = 8;
+
+/** Spec FOP carried by a scan opportunity (canonical pipeline), or null for older records. */
+export function specFopOf(op: SignalOpportunity): number | null {
+  const v = (op as any)?.specFop;
+  return typeof v === 'number' && Number.isFinite(v) ? v : null;
+}
 
 /**
  * GÖREV 2: İşlem Maliyeti / Asimetri Sürtünme Payı (Friction_R)
@@ -74,10 +82,15 @@ export function isValidCuratableOpportunity(op: SignalOpportunity): boolean {
     return true;
   }
 
+  // Spec-scored opportunities are gated by the spec kernel (TP >= 50 and §9 gates), not by the
+  // legacy 0-135 threshold; older records keep the legacy gate.
+  const specEligible = (op as any)?.specEligible;
+  if (specEligible === false) return false;
   if (
+    specEligible !== true && (
     typeof op.overallScore !== 'number' ||
     isNaN(op.overallScore) ||
-    op.overallScore < CANONICAL_ELIGIBILITY_THRESHOLD
+    op.overallScore < CANONICAL_ELIGIBILITY_THRESHOLD)
   ) {
     return false;
   }
@@ -134,6 +147,10 @@ export function calculateCompositeScore(op: SignalOpportunity): number {
   if (!isValidCuratableOpportunity(op)) {
     throw new Error(`[Curator Integrity Error] ${op?.symbol || 'Unknown'} uygun bir fırsat değildir. Sentetik varsayılan değerler (örn: 2.0) kesinlikle yasaktır.`);
   }
+
+  // Spec §9: an opportunity with a spec FOP is ranked by it; older records keep the legacy composite.
+  const fop = specFopOf(op);
+  if (fop !== null) return fop;
 
   const overall = op.overallScore;
   const { rr, potPercent } = resolveCompositeInputs(op);
@@ -282,10 +299,12 @@ export function curateOpportunitiesDualLayer(
         // ÇİFT EŞİKLİ HİSTEREZİS DENETİMİ:
         // Kriter 1: NewScore >= WeakestScore + 5.0
         // Kriter 2: NewRR >= WeakestRR + Friction_R
-        const satisfiesScoreHysteresis = scoreDelta >= HYSTERESIS_DELTA_SCORE;
+        // Both sides spec-scored: the spec rule alone (FOP delta >= 8, no extra R:R friction).
+        const specRanked = specFopOf(item) !== null && specFopOf(weakestMember) !== null;
+        const satisfiesScoreHysteresis = scoreDelta >= (specRanked ? SPEC_FOP_ENTRY_MARGIN : HYSTERESIS_DELTA_SCORE);
         const satisfiesRRHysteresis = rrDelta >= frictionR;
 
-        if (satisfiesScoreHysteresis && satisfiesRRHysteresis) {
+        if (satisfiesScoreHysteresis && (specRanked || satisfiesRRHysteresis)) {
           // Başarılı Eviction / Rotasyon
           const reason = `Histerezis aşıldı: Skor (+${scoreDelta} >= +${HYSTERESIS_DELTA_SCORE}) & R:R (+${rrDelta}R >= +${frictionR}R). ${item.symbol}, zayıflayan ${weakestMember.symbol} yerine Elit Portföye alındı.`;
 
@@ -326,7 +345,7 @@ export function curateOpportunitiesDualLayer(
             isCuratedTop10: false,
             evictedAt: timestamp,
             evictionReason: !satisfiesScoreHysteresis 
-              ? `Skor histerezis barajı (+${HYSTERESIS_DELTA_SCORE} puan) aşılamadı (Fark: +${scoreDelta > 0 ? scoreDelta : 0} puan)`
+              ? `Skor histerezis barajı (+${specRanked ? SPEC_FOP_ENTRY_MARGIN : HYSTERESIS_DELTA_SCORE} puan) aşılamadı (Fark: +${scoreDelta > 0 ? scoreDelta : 0} puan)`
               : `R:R asimetri histerezis barajı (+${frictionR}R) aşılamadı (Fark: +${rrDelta > 0 ? rrDelta : 0}R)`
           });
         }

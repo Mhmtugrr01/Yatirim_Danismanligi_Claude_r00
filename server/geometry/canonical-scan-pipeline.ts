@@ -70,6 +70,7 @@ import { finiteNumber } from "../utils/integrity";
 import { bridgeEvidenceFromLegacy } from "../spec/legacy-extract.mjs";
 import { specTechScore, specRankItem } from "../spec/canonical-bridge.mjs";
 import { compareSpecOpportunities, SPEC_ELIGIBILITY_THRESHOLD } from "../spec/opportunity-ranking.mjs";
+import { evaluateLateContinuation } from "../spec/late-continuation.mjs";
 import { calculateCanonicalStop } from "./canonical-stop";
 import { calculateCanonicalTargets, evaluateCanonicalRiskReward } from "./canonical-targets";
 import {
@@ -594,9 +595,23 @@ export async function executeCanonicalScanPipeline(
         recordStage("T2_REMAINING_POTENTIAL_GTE_10", candidateKey, symbol, tf, "PASSED", undefined, rrEval.t2RemainingPotentialPct, specRemainingMin, [ledgerEntry.eventId]);
 
         // Spec §9: non-late entries need R/R(T2) >= 2.0 (the stage keeps its historical name).
+        // Spec §6.9: R/R 1.5-2.0 can still be a LATE continuation, measured from the first confirmed
+        // break bar; it then carries the late thresholds and a freshness penalty in the FOP.
+        let late: { eligible: boolean; freshness: number; reasons?: string[] } | null = null;
         if (rrEval.t2RiskRewardRatio < 2) {
-          recordStage("T2_RR_GTE_1_5", candidateKey, symbol, tf, "REJECTED", `T2 R:R ratio ${rrEval.t2RiskRewardRatio.toFixed(2)} is below 2.00`, rrEval.t2RiskRewardRatio, 2, [ledgerEntry.eventId]);
-          continue;
+          const breakTime = ledgerEntry.confirmedTime ?? ledgerEntry.mainTfBreakTime;
+          const breakBarIndex = breakTime == null ? -1 : dataset.candles.findIndex((c: any) => c.time >= breakTime);
+          if (rrEval.t2RiskRewardRatio >= 1.5 && breakBarIndex >= 0 && ledgerEntry.confirmedPrice != null) {
+            try {
+              late = evaluateLateContinuation({ tf, side: candidateDirection, breakBarIndex, currentBarIndex: dataset.candles.length - 1, breakPrice: ledgerEntry.confirmedPrice, currentPrice: currentCandle.close, stop: stopResult.stopPrice, t2: targetsResult.t2.price });
+            } catch {
+              late = null; // invalid geometry for a late entry (e.g. stop on the wrong side): not LATE
+            }
+          }
+          if (!late || !late.eligible) {
+            recordStage("T2_RR_GTE_1_5", candidateKey, symbol, tf, "REJECTED", `T2 R:R ratio ${rrEval.t2RiskRewardRatio.toFixed(2)} is below 2.00 and not a LATE continuation`, rrEval.t2RiskRewardRatio, 2, [ledgerEntry.eventId]);
+            continue;
+          }
         }
 
         // Remaining spec §9 gates and the FOP, decided before this stage is recorded as passed.
@@ -613,8 +628,9 @@ export async function executeCanonicalScanPipeline(
           akd: null,
           nestedTfCount: 1 + mtfForScore.alignedHigherTfCount,
           strategic: { onList: false, skp: null },
-          isLate: false,
-          latePenalty: 0,
+          isLate: late?.eligible === true,
+          // Freshness 1 -> 0 penalty, floor 0.5 -> the 10-point cap of the FOP late penalty.
+          latePenalty: late?.eligible === true ? Math.min(10, Math.max(0, (1 - late.freshness) * 20)) : 0,
           counterTrend: mtfForScore.isCounterTrend,
           dataQuality: "OK",
           riskVeto: false
