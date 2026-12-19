@@ -568,11 +568,18 @@ export async function saveSignals(newSignals: SignalOpportunity[]) {
           // Exact candidate ID match -> already handled (idempotent)
           if (s.id === existingOpenForSymbol.id) {
             if (s.provenance) existingOpenForSymbol.provenance = s.provenance;
+            // Spec values change scan to scan for the same breakout: keep them current for the curator.
+            for (const k of ['specTp', 'specFop', 'specEligible', 'specReasons'] as const) {
+              if ((s as any)[k] !== undefined) (existingOpenForSymbol as any)[k] = (s as any)[k];
+            }
             continue;
           }
 
           // Yeni teyit en az mevcut skor kadar güçlüyse Upgrade uygula
-          if (s.overallScore >= existingOpenForSymbol.overallScore) {
+          // Spec-scored on both sides: compare FOP (spec §9); otherwise the legacy score.
+          const newFop = (s as any).specFop, oldFop = (existingOpenForSymbol as any).specFop;
+          const bothSpec = typeof newFop === 'number' && Number.isFinite(newFop) && typeof oldFop === 'number' && Number.isFinite(oldFop);
+          if (bothSpec ? newFop >= oldFop : s.overallScore >= existingOpenForSymbol.overallScore) {
             // ADIM 1: Eski durumu dondur (Pure frozen previous snapshot)
             const frozenPreviousSnapshot: SignalOpportunity = JSON.parse(JSON.stringify(existingOpenForSymbol));
 
@@ -679,6 +686,10 @@ export async function saveSignals(newSignals: SignalOpportunity[]) {
                 isCuratedTop10: s.isCuratedTop10 !== undefined ? s.isCuratedTop10 : existingOpenForSymbol.isCuratedTop10,
                 curatorRank: s.curatorRank !== undefined ? s.curatorRank : existingOpenForSymbol.curatorRank,
                 curatorScore: s.curatorScore !== undefined ? s.curatorScore : existingOpenForSymbol.curatorScore,
+                specTp: (s as any).specTp ?? (existingOpenForSymbol as any).specTp,
+                specFop: (s as any).specFop ?? (existingOpenForSymbol as any).specFop,
+                specEligible: (s as any).specEligible ?? (existingOpenForSymbol as any).specEligible,
+                specReasons: (s as any).specReasons ?? (existingOpenForSymbol as any).specReasons,
                 curatedAt: s.curatedAt !== undefined ? s.curatedAt : existingOpenForSymbol.curatedAt,
                 provenance: s.provenance || existingOpenForSymbol.provenance,
                 updatedAt: Date.now(),
@@ -711,6 +722,9 @@ export async function saveSignals(newSignals: SignalOpportunity[]) {
               if (s.orchestratorSynthesis) existingOpenForSymbol.orchestratorSynthesis = s.orchestratorSynthesis;
               if (s.clusterThemeId) existingOpenForSymbol.clusterThemeId = s.clusterThemeId;
               if (s.relativeStrengthRank !== undefined) existingOpenForSymbol.relativeStrengthRank = s.relativeStrengthRank;
+              for (const k of ['specTp', 'specFop', 'specEligible', 'specReasons'] as const) {
+                if ((s as any)[k] !== undefined) (existingOpenForSymbol as any)[k] = (s as any)[k];
+              }
               if (s.isCuratedTop10 !== undefined) existingOpenForSymbol.isCuratedTop10 = s.isCuratedTop10;
               if (s.curatorRank !== undefined) existingOpenForSymbol.curatorRank = s.curatorRank;
               if (s.curatorScore !== undefined) existingOpenForSymbol.curatorScore = s.curatorScore;

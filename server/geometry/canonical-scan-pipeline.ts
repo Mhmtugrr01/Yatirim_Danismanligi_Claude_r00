@@ -586,7 +586,11 @@ export async function executeCanonicalScanPipeline(
 
         // Spec §9 remaining-return minimum by timeframe (non-late): 1w/1d 15, 4h 10, 1h 6, 15m 3.
         const specRemainingMin = tf === "1w" || tf === "1d" ? 15 : tf === "4h" ? 10 : tf === "1h" ? 6 : 3;
-        if (rrEval.t2RemainingPotentialPct < specRemainingMin) {
+        // A 1.5-2.0 R/R setup may still be LATE (spec §6.9 minimum: 10 for 4h/1d/1w, 6 for 1h, 3 for 15m);
+        // it is held to the late minimum here and decided by the LATE kernel below.
+        const lateRemainingMin = tf === "1h" ? 6 : 10; // 15m is not a signal timeframe in this scan
+        const lateCandidate = rrEval.t2RiskRewardRatio >= 1.5 && rrEval.t2RiskRewardRatio < 2;
+        if (rrEval.t2RemainingPotentialPct < (lateCandidate ? lateRemainingMin : specRemainingMin)) {
           recordStage("T2_REMAINING_POTENTIAL_GTE_10", candidateKey, symbol, tf, "REJECTED", `T2 remaining potential ${rrEval.t2RemainingPotentialPct.toFixed(2)}% is below ${specRemainingMin}%`, rrEval.t2RemainingPotentialPct, specRemainingMin, [ledgerEntry.eventId]);
           continue;
         }
@@ -597,13 +601,14 @@ export async function executeCanonicalScanPipeline(
         // Spec §9: non-late entries need R/R(T2) >= 2.0 (the stage keeps its historical name).
         // Spec §6.9: R/R 1.5-2.0 can still be a LATE continuation, measured from the first confirmed
         // break bar; it then carries the late thresholds and a freshness penalty in the FOP.
-        let late: { eligible: boolean; freshness: number; reasons?: string[] } | null = null;
+        let late: { eligible: boolean; freshness: number; rr: number; remainingReturnPct: number; reasons?: string[] } | null = null;
         if (rrEval.t2RiskRewardRatio < 2) {
           const breakTime = ledgerEntry.confirmedTime ?? ledgerEntry.mainTfBreakTime;
           const breakBarIndex = breakTime == null ? -1 : dataset.candles.findIndex((c: any) => c.time >= breakTime);
-          if (rrEval.t2RiskRewardRatio >= 1.5 && breakBarIndex >= 0 && ledgerEntry.confirmedPrice != null) {
+          if (rrEval.t2RiskRewardRatio >= 1.5 && breakBarIndex >= 0 && typeof ledgerEntry.requiredBreakLevel === "number" && ledgerEntry.requiredBreakLevel > 0) {
             try {
-              late = evaluateLateContinuation({ tf, side: candidateDirection, breakBarIndex, currentBarIndex: dataset.candles.length - 1, breakPrice: ledgerEntry.confirmedPrice, currentPrice: currentCandle.close, stop: stopResult.stopPrice, t2: targetsResult.t2.price });
+              late = evaluateLateContinuation({ tf, side: candidateDirection, breakBarIndex, currentBarIndex: dataset.candles.length - 1, // The broken envelope level, not the confirmation fill: a pullback that stays beyond the line is still a continuation.
+              breakPrice: ledgerEntry.requiredBreakLevel, currentPrice: currentCandle.close, stop: stopResult.stopPrice, t2: targetsResult.t2.price });
             } catch {
               late = null; // invalid geometry for a late entry (e.g. stop on the wrong side): not LATE
             }
@@ -620,8 +625,9 @@ export async function executeCanonicalScanPipeline(
           symbol,
           tf,
           breakState: "CONFIRMED",
-          rr: rrEval.t2RiskRewardRatio,
-          remainingReturnPct: rrEval.t2RemainingPotentialPct,
+          // A LATE entry is measured from the current price (spec §6.9), not from the original entry.
+          rr: late?.eligible === true ? late.rr : rrEval.t2RiskRewardRatio,
+          remainingReturnPct: late?.eligible === true ? late.remainingReturnPct : rrEval.t2RemainingPotentialPct,
           riskPerUnit: Math.abs(entryPrice - stopResult.stopPrice),
           tech: specTech,
           macroScore: null,

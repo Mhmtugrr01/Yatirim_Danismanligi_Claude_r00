@@ -119,7 +119,8 @@ export function isValidCuratableOpportunity(op: SignalOpportunity): boolean {
     return false;
   }
   const potPct = op.targets.t2.percentage ?? op.t2RemainingPotentialPct;
-  if (typeof potPct !== 'number' || isNaN(potPct) || potPct < 10.0) {
+  // Spec-eligible opportunities already passed the spec remaining-return minimum by timeframe (§9).
+  if (typeof potPct !== 'number' || isNaN(potPct) || ((op as any)?.specEligible !== true && potPct < 10.0)) {
     return false;
   }
   return true;
@@ -288,7 +289,9 @@ export function curateOpportunitiesDualLayer(
       if (weakestIdx !== -1) {
         const weakestMember = curated[weakestIdx];
         const candidateScore = requireFinite(item.curatorScore, 'curatorScore');
-        const scoreDelta = +(candidateScore - lowestScore).toFixed(2);
+        // Exact difference for the hysteresis test (spec §11.3: a 7.996 lead must not pass +8);
+        // messages round it for display.
+        const scoreDelta = candidateScore - lowestScore;
 
         const frictionR = ASSET_CLASS_FRICTION_R[item.assetType] || 0.15;
         // Missing T2 R:R must reject the rotation; T1/2.0 fallbacks are banned.
@@ -306,7 +309,9 @@ export function curateOpportunitiesDualLayer(
 
         if (satisfiesScoreHysteresis && (specRanked || satisfiesRRHysteresis)) {
           // Başarılı Eviction / Rotasyon
-          const reason = `Histerezis aşıldı: Skor (+${scoreDelta} >= +${HYSTERESIS_DELTA_SCORE}) & R:R (+${rrDelta}R >= +${frictionR}R). ${item.symbol}, zayıflayan ${weakestMember.symbol} yerine Elit Portföye alındı.`;
+          const reason = specRanked
+            ? `Histerezis aşıldı: FÖP (+${scoreDelta.toFixed(2)} >= +${SPEC_FOP_ENTRY_MARGIN}). ${item.symbol}, zayıflayan ${weakestMember.symbol} yerine Elit Portföye alındı.`
+            : `Histerezis aşıldı: Skor (+${scoreDelta.toFixed(2)} >= +${HYSTERESIS_DELTA_SCORE}) & R:R (+${rrDelta}R >= +${frictionR}R). ${item.symbol}, zayıflayan ${weakestMember.symbol} yerine Elit Portföye alındı.`;
 
           const rotationEvent: RotationEvent = {
             id: `rot-${item.assetType}-${weakestMember.symbol}-${item.symbol}-${timestamp}`,
@@ -455,7 +460,8 @@ export function autoReplenishCuratedTop10(
     if (!['ACTIVE', 'PENDING'].includes(s.status)) return false;
     if (!isValidCuratableOpportunity(s)) return false;
     const overall = optionalFinite(s.overallScore);
-    if (overall === null || overall < CANONICAL_ELIGIBILITY_THRESHOLD) return false;
+    // Legacy 0-135 gate only for records without a spec verdict (spec TP >= 50 already decided the rest).
+    if ((s as any).specEligible !== true && (overall === null || overall < CANONICAL_ELIGIBILITY_THRESHOLD)) return false;
     return true;
   });
 
